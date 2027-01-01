@@ -1,122 +1,629 @@
 const GlowDB = (() => {
+
     const DB_NAME = "GlowAndGrow";
     const DB_VERSION = 1;
-    const STORE = "appData";
+    const STORE_NAME = "appData";
 
-    function open() {
-        return new Promise((resolve, reject) => {
-            const request = indexedDB.open(DB_NAME, DB_VERSION);
+    let databasePromise = null;
 
-            request.onupgradeneeded = () => {
+    function openDatabase() {
+
+        if (databasePromise) {
+            return databasePromise;
+        }
+
+        databasePromise = new Promise((resolve, reject) => {
+
+            const request = indexedDB.open(
+                DB_NAME,
+                DB_VERSION
+            );
+
+            request.onupgradeneeded = event => {
+
+                const db = event.target.result;
+
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+
+                    db.createObjectStore(STORE_NAME);
+
+                }
+
+            };
+
+            request.onsuccess = () => {
+
                 const db = request.result;
 
-                if (!db.objectStoreNames.contains(STORE)) {
-                    db.createObjectStore(STORE);
-                }
+                db.onversionchange = () => {
+
+                    db.close();
+                    databasePromise = null;
+
+                };
+
+                resolve(db);
+
             };
 
-            request.onsuccess = () => resolve(request.result);
-            request.onerror = () => reject(request.error);
+            request.onerror = () => {
+
+                databasePromise = null;
+
+                reject(
+                    new Error(
+                        "Die Datenbank konnte nicht geöffnet werden."
+                    )
+                );
+
+            };
+
         });
+
+        return databasePromise;
+
     }
+
+
+    /* DATEN SPEICHERN */
 
     async function save(key, value) {
-        const db = await open();
+
+        const db = await openDatabase();
 
         return new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE, "readwrite");
 
-            tx.oncomplete = () => {
-                db.close();
-                resolve(true);
+            const transaction = db.transaction(
+                STORE_NAME,
+                "readwrite"
+            );
+
+            const store = transaction.objectStore(
+                STORE_NAME
+            );
+
+            store.put(value, key);
+
+            transaction.oncomplete = () => {
+
+                resolve(value);
+
             };
 
-            tx.onabort = () => {
-                db.close();
-                reject(tx.error);
+            transaction.onerror = () => {
+
+                reject(
+                    new Error(
+                        "Die Daten konnten nicht gespeichert werden."
+                    )
+                );
+
             };
 
-            tx.objectStore(STORE).put(value, key);
+            transaction.onabort = () => {
+
+                reject(
+                    new Error(
+                        "Der Speichervorgang wurde abgebrochen."
+                    )
+                );
+
+            };
+
         });
+
     }
+
+
+    /* DATEN LADEN */
 
     async function load(key, fallback = null) {
-        const db = await open();
+
+        const db = await openDatabase();
 
         return new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE, "readonly");
-            const request = tx.objectStore(STORE).get(key);
+
+            const transaction = db.transaction(
+                STORE_NAME,
+                "readonly"
+            );
+
+            const store = transaction.objectStore(
+                STORE_NAME
+            );
+
+            const request = store.get(key);
 
             request.onsuccess = () => {
-                resolve(request.result ?? fallback);
+
+                resolve(
+
+                    request.result === undefined
+
+                        ? fallback
+
+                        : request.result
+
+                );
+
             };
 
-            request.onerror = () => reject(request.error);
-            tx.oncomplete = () => db.close();
-            tx.onabort = () => db.close();
+            request.onerror = () => {
+
+                reject(
+                    new Error(
+                        "Die Daten konnten nicht geladen werden."
+                    )
+                );
+
+            };
+
         });
+
     }
+
+
+    /* EINZELNE DATEN LÖSCHEN */
 
     async function remove(key) {
-        const db = await open();
+
+        const db = await openDatabase();
 
         return new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE, "readwrite");
 
-            tx.oncomplete = () => {
-                db.close();
+            const transaction = db.transaction(
+                STORE_NAME,
+                "readwrite"
+            );
+
+            const store = transaction.objectStore(
+                STORE_NAME
+            );
+
+            store.delete(key);
+
+            transaction.oncomplete = () => {
+
                 resolve(true);
+
             };
 
-            tx.onabort = () => {
-                db.close();
-                reject(tx.error);
+            transaction.onerror = () => {
+
+                reject(
+                    new Error(
+                        "Die Daten konnten nicht gelöscht werden."
+                    )
+                );
+
             };
 
-            tx.objectStore(STORE).delete(key);
+            transaction.onabort = () => {
+
+                reject(
+                    new Error(
+                        "Der Löschvorgang wurde abgebrochen."
+                    )
+                );
+
+            };
+
         });
+
     }
 
-    async function exportData() {
-        const db = await open();
+
+    /* ALLE DATEN AUSLESEN */
+
+    async function getAllData() {
+
+        const db = await openDatabase();
 
         return new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE, "readonly");
-            const store = tx.objectStore(STORE);
+
+            const transaction = db.transaction(
+                STORE_NAME,
+                "readonly"
+            );
+
+            const store = transaction.objectStore(
+                STORE_NAME
+            );
+
             const data = Object.create(null);
+
             const request = store.openCursor();
 
-            request.onsuccess = () => {
-                const cursor = request.result;
+            request.onsuccess = event => {
+
+                const cursor = event.target.result;
 
                 if (cursor) {
+
                     data[cursor.key] = cursor.value;
+
                     cursor.continue();
+
                 }
+
             };
 
-            tx.oncomplete = () => {
-                db.close();
+            transaction.oncomplete = () => {
 
-                resolve({
-                    app: "Glow & Grow",
-                    version: 1,
-                    exportedAt: new Date().toISOString(),
-                    data: data
-                });
+                resolve(data);
+
             };
 
-            tx.onabort = () => {
-                db.close();
-                reject(tx.error);
+            transaction.onerror = () => {
+
+                reject(
+                    new Error(
+                        "Die gespeicherten Daten konnten nicht ausgelesen werden."
+                    )
+                );
+
             };
+
+            transaction.onabort = () => {
+
+                reject(
+                    new Error(
+                        "Das Auslesen wurde abgebrochen."
+                    )
+                );
+
+            };
+
         });
+
     }
 
+
+    /* DATENSICHERUNG ERSTELLEN */
+
+    async function exportData() {
+
+        const data = await getAllData();
+
+        return {
+
+            app: "Glow & Grow",
+
+            version: 1,
+
+            exportedAt: new Date().toISOString(),
+
+            data: data
+
+        };
+
+    }
+
+
+    /* LETZTE DATENSICHERUNG SPEICHERN */
+
+    async function markBackupCreated(date = new Date()) {
+
+        const timestamp = new Date(date).toISOString();
+
+        await save(
+            "lastBackup",
+            timestamp
+        );
+
+        return timestamp;
+
+    }
+
+
+    /* LETZTE DATENSICHERUNG ABRUFEN */
+
+    async function getLastBackup() {
+
+        return await load(
+            "lastBackup",
+            null
+        );
+
+    }
+
+
+    /* DATENSICHERUNG PRÜFEN */
+
+    function validateBackup(backup) {
+
+        if (
+            !backup ||
+            typeof backup !== "object" ||
+            Array.isArray(backup)
+        ) {
+
+            throw new Error(
+                "Die ausgewählte Datei ist keine gültige Datensicherung."
+            );
+
+        }
+
+        if (backup.app !== "Glow & Grow") {
+
+            throw new Error(
+                "Diese Datei gehört nicht zu Glow & Grow."
+            );
+
+        }
+
+        if (backup.version !== 1) {
+
+            throw new Error(
+                "Diese Version der Datensicherung wird nicht unterstützt."
+            );
+
+        }
+
+        if (
+            !backup.data ||
+            typeof backup.data !== "object" ||
+            Array.isArray(backup.data)
+        ) {
+
+            throw new Error(
+                "Die Datensicherung enthält keine gültigen Daten."
+            );
+
+        }
+
+        if (
+            !backup.exportedAt ||
+            !Number.isFinite(
+                Date.parse(backup.exportedAt)
+            )
+        ) {
+
+            throw new Error(
+                "Das Erstellungsdatum der Datensicherung ist ungültig."
+            );
+
+        }
+
+        const keys = Object.keys(backup.data);
+
+        if (keys.length === 0) {
+
+            throw new Error(
+                "Die Datensicherung enthält keine gespeicherten Einträge."
+            );
+
+        }
+
+        const invalidKeys = [
+            "__proto__",
+            "constructor",
+            "prototype"
+        ];
+
+        if (keys.some(key => invalidKeys.includes(key))) {
+
+            throw new Error(
+                "Die Datensicherung enthält ungültige Datenfelder."
+            );
+
+        }
+
+        const arrayKeys = [
+            "customFoods",
+            "favoriteFoods",
+            "recentFoods"
+        ];
+
+        for (const key of keys) {
+
+            const value = backup.data[key];
+
+            if (
+                (
+                    arrayKeys.includes(key) ||
+                    key.startsWith("nutrition-")
+                ) &&
+                !Array.isArray(value)
+            ) {
+
+                throw new Error(
+                    "Ungültiges Datenformat im Bereich: " + key
+                );
+
+            }
+
+            if (
+                key === "profile" &&
+                value !== null &&
+                (
+                    typeof value !== "object" ||
+                    Array.isArray(value)
+                )
+            ) {
+
+                throw new Error(
+                    "Die Profildaten sind ungültig."
+                );
+
+            }
+
+        }
+
+        return true;
+
+    }
+
+
+    /* INFORMATIONEN ZUR DATENSICHERUNG */
+
+    function getBackupInfo(backup) {
+
+        validateBackup(backup);
+
+        const data = backup.data;
+
+        let nutritionEntries = 0;
+        let nutritionDays = 0;
+
+        Object.entries(data).forEach(([key, value]) => {
+
+            if (
+                key.startsWith("nutrition-") &&
+                Array.isArray(value)
+            ) {
+
+                nutritionDays++;
+
+                nutritionEntries += value.length;
+
+            }
+
+        });
+
+        return {
+
+            exportedAt: backup.exportedAt,
+
+            hasProfile: Boolean(data.profile),
+
+            nutritionDays: nutritionDays,
+
+            nutritionEntries: nutritionEntries,
+
+            favorites: Array.isArray(data.favoriteFoods)
+
+                ? data.favoriteFoods.length
+
+                : 0,
+
+            customFoods: Array.isArray(data.customFoods)
+
+                ? data.customFoods.length
+
+                : 0,
+
+            dataFields: Object.keys(data).length
+
+        };
+
+    }
+
+
+    /* DATENSICHERUNG WIEDERHERSTELLEN */
+
+    async function importData(backup) {
+
+        validateBackup(backup);
+
+        const db = await openDatabase();
+
+        return new Promise((resolve, reject) => {
+
+            const transaction = db.transaction(
+                STORE_NAME,
+                "readwrite"
+            );
+
+            const store = transaction.objectStore(
+                STORE_NAME
+            );
+
+            transaction.oncomplete = () => {
+
+                resolve(true);
+
+            };
+
+            transaction.onerror = () => {
+
+                reject(
+                    new Error(
+                        "Die Datensicherung konnte nicht wiederhergestellt werden."
+                    )
+                );
+
+            };
+
+            transaction.onabort = () => {
+
+                reject(
+                    new Error(
+                        "Die Wiederherstellung wurde abgebrochen. Die bisherigen Daten bleiben erhalten."
+                    )
+                );
+
+            };
+
+            try {
+
+                store.clear();
+
+                Object.entries(backup.data).forEach(
+                    ([key, value]) => {
+
+                        store.put(value, key);
+
+                    }
+                );
+
+                store.put(
+
+                    new Date().toISOString(),
+
+                    "lastRestore"
+
+                );
+
+            } catch (error) {
+
+                transaction.abort();
+
+            }
+
+        });
+
+    }
+
+
+    /* LETZTE WIEDERHERSTELLUNG */
+
+    async function getLastRestore() {
+
+        return await load(
+            "lastRestore",
+            null
+        );
+
+    }
+
+
+    /* ÖFFENTLICHE FUNKTIONEN */
+
     return {
+
         save,
+
         load,
+
         remove,
-        exportData
+
+        getAllData,
+
+        exportData,
+
+        importData,
+
+        validateBackup,
+
+        getBackupInfo,
+
+        markBackupCreated,
+
+        getLastBackup,
+
+        getLastRestore
+
     };
+
 })();
