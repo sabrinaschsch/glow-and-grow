@@ -595,6 +595,12 @@ function initializeBackupControls() {
 async function initializeApp() {
 
     try {
+        await GlowRecipes.initializeDefaults();
+    } catch (error) {
+        console.error("Neue Kochbuch-Rezepte konnten nicht hinzugefügt werden:", error);
+    }
+
+    try {
 
         await loadProfile();
 

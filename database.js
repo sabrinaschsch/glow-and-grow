@@ -163,6 +163,38 @@ const GlowDB = (() => {
     }
 
 
+    // Fügt neue Kochbuch-Einträge und den Migrationsmarker atomar hinzu.
+    // Bestehende Einträge werden weder ersetzt noch nach einer Löschung erneut angelegt.
+    async function addRecipesOnce(marker, incoming) {
+        const db = await openDatabase();
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction(STORE_NAME, "readwrite");
+            const store = transaction.objectStore(STORE_NAME);
+            const flag = store.get(marker);
+            flag.onsuccess = () => {
+                if (flag.result === true) return;
+                const request = store.get("recipes");
+                request.onsuccess = () => {
+                    const existing = request.result ?? [];
+                    if (!Array.isArray(existing)) {
+                        transaction.abort();
+                        return;
+                    }
+                    const nameKey = name => String(name || "").trim().toLowerCase();
+                    const additions = incoming.filter(recipe =>
+                        !existing.some(item => item.id === recipe.id ||
+                            nameKey(item.name) === nameKey(recipe.name))
+                    );
+                    if (additions.length) store.put([...existing, ...additions], "recipes");
+                    store.put(true, marker);
+                };
+            };
+            transaction.oncomplete = () => resolve(true);
+            transaction.onerror = transaction.onabort = () =>
+                reject(new Error("Die neuen Rezepte konnten nicht hinzugefügt werden."));
+        });
+    }
+
     /* EINZELNE DATEN LÖSCHEN */
 
     async function remove(key) {
@@ -621,6 +653,8 @@ const GlowDB = (() => {
     return {
 
         save,
+
+        addRecipesOnce,
 
         load,
 

@@ -31,12 +31,213 @@ const GlowRecipes = (() => {
         "Schnell & einfach"
     ];
 
+    // Freigegebene Rezepte, die einmalig im lokalen Kochbuch erscheinen.
+    const suggestedRecipes = [
+      {
+        "id": "glow-recipe-schokocreme-20270101",
+        "name": "Protein-Schokocreme",
+        "category": "Dessert",
+        "servings": 2,
+        "cookingTime": 20,
+        "tags": [
+          "High Protein",
+          "Vegetarisch",
+          "Meal Prep",
+          "Schnell & einfach"
+        ],
+        "description": "Cremige Schokocreme mit körnigem Frischkäse und knackiger Schokoladenschicht. Ergibt 2 kleine Dessertportionen oder 1 große. 5 Min. Zubereitung, 15 Min. Kühlzeit.",
+        "instructions": "1. Körnigen Frischkäse, Backkakao und Süßungsmittel glatt pürieren.\n2. In Dessertgläser füllen.\n3. Dunkle Schokolade schmelzen und über die Creme geben.\n4. Mit einer Prise Salz bestreuen.\n5. 15 Minuten in den Gefrierschrank stellen.",
+        "source": "",
+        "sourceText": "Nach Rezept von juulia<3 (TikTok, 12.11.2026), aus deinen Screenshots. 1 EL Backkakao = ca. 10 g. Sirup nach Geschmack (hier 10 ml zuckerfreier, energiefreier Sirup angesetzt); Salz ca. 0,3 g. Geschätzter Zucker: ca. 10 g gesamt / 5 g pro kleiner Portion. Originalangabe: 350 kcal und 22 g Eiweiß insgesamt. Nährwerte sind produktabhängige Schätzwerte. Allergene: Milch, ggf. Soja. Abgedeckt gekühlt aufbewahren; im Original bis zu vier Tage angegeben.",
+        "ingredients": [
+          [
+            "Körniger Frischkäse",
+            200,
+            "g",
+            100,
+            12,
+            3,
+            4,
+            0
+          ],
+          [
+            "Backkakao",
+            10,
+            "g",
+            350,
+            20,
+            15,
+            21,
+            33
+          ],
+          [
+            "Dunkle Schokolade",
+            15,
+            "g",
+            580,
+            8,
+            34,
+            43,
+            11
+          ],
+          [
+            "Zuckerfreier Sirup (nach Geschmack)",
+            10,
+            "ml",
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            "Salz",
+            0.3,
+            "g",
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "glow-recipe-haselnussriegel-20270101",
+        "name": "Protein-Haselnuss-Riegel – Bueno Style",
+        "category": "Snack",
+        "servings": 8,
+        "cookingTime": 255,
+        "tags": [
+          "High Protein",
+          "Vegetarisch",
+          "Meal Prep"
+        ],
+        "description": "Acht gekühlte Riegel mit Haselnussboden, cremiger Füllung und Vollmilchschokoladenglasur. 15 Min. Zubereitung, 3,5–4 Std. Gefrierzeit. Ohne Backen.",
+        "instructions": "1. Gemahlene Haselnüsse, Mandelmilch und Salz mischen und in einer kleinen rechteckigen Form andrücken.\n2. Körnigen Frischkäse, Haselnussmus, Sirup und optional Proteinpulver cremig pürieren.\n3. Creme auf dem Boden verteilen und 3 Stunden einfrieren.\n4. Vollmilchschokolade schmelzen und gleichmäßig darübergeben.\n5. Weitere 30–60 Minuten einfrieren.\n6. In 8 gleich große Riegel schneiden.",
+        "source": "",
+        "sourceText": "Nach Rezept von juulia<3 (TikTok, 18.11.2026), aus deinen Screenshots. Proteinpulver ist optional und für die hinterlegten Werte enthalten (25 g, z. B. Vanille). Ohne Proteinpulver: ca. 215 kcal, 6,7 g Eiweiß, 9,1 g Kohlenhydrate und 16,8 g Fett pro Riegel; zum Anpassen die Zutat im Rezepteditor entfernen. Zucker: ca. 8 g pro Riegel. Sirup nach Geschmack (hier 10 ml zuckerfreier, energiefreier Sirup angesetzt). Originalangabe: 200 kcal und 10 g Eiweiß pro Riegel. Nährwerte sind produktabhängige Schätzwerte. Allergene: Milch, Haselnüsse, Mandeln, ggf. Soja. Im Gefrierschrank lagern, vor dem Verzehr kurz antauen lassen.",
+        "ingredients": [
+          [
+            "Gemahlene Haselnüsse",
+            100,
+            "g",
+            650,
+            15,
+            7,
+            63,
+            9.7
+          ],
+          [
+            "Ungesüßte Mandelmilch",
+            60,
+            "ml",
+            13.3,
+            0.5,
+            0.2,
+            1.2,
+            0.2
+          ],
+          [
+            "Salz",
+            0.3,
+            "g",
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            "Körniger Frischkäse",
+            200,
+            "g",
+            100,
+            12,
+            3,
+            4,
+            0
+          ],
+          [
+            "Haselnussmus",
+            50,
+            "g",
+            650,
+            15,
+            7,
+            63,
+            9.7
+          ],
+          [
+            "Proteinpulver (optional, z. B. Vanille)",
+            25,
+            "g",
+            400,
+            80,
+            8,
+            6,
+            0
+          ],
+          [
+            "Zuckerfreier Sirup (nach Geschmack)",
+            10,
+            "ml",
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            "Vollmilchschokolade",
+            100,
+            "g",
+            535,
+            7,
+            56,
+            31,
+            2.4
+          ]
+        ]
+      }
+    ];
+    const seedMarker = "recipe-seed-2027-01-01-desserts";
+    let seedPromise = null;
+
+    function initializeDefaults() {
+        if (!seedPromise) {
+            const now = new Date().toISOString();
+            const records = suggestedRecipes.map(recipe => {
+                const ingredients = recipe.ingredients.map(([name, amount, unit, calories, protein, carbs, fat, fiber], index) => ({
+                    amount,
+                    food: {
+                        id: recipe.id + "-ingredient-" + index,
+                        name, brand: "", unit, nutritionBasis: 100,
+                        source: "Rezeptimport (Schätzwerte)",
+                        nutrients: {calories, protein, carbs, fat, fiber}
+                    }
+                }));
+                return {
+                    ...recipe, ingredients, favorite: false, nutritionEstimated: true,
+                    nutrition: calculateNutrition(ingredients, recipe.servings),
+                    createdAt: now, updatedAt: now
+                };
+            });
+            seedPromise = GlowDB.addRecipesOnce(seedMarker, records).catch(error => {
+                seedPromise = null;
+                throw error;
+            });
+        }
+        return seedPromise;
+    }
+
     function createId() {
         return crypto.randomUUID();
     }
 
     async function getRecipes() {
 
+        if (seedPromise) await seedPromise;
         return await GlowDB.load(STORAGE_KEY, []);
 
     }
@@ -384,6 +585,8 @@ const GlowRecipes = (() => {
         categories,
 
         tags,
+
+        initializeDefaults,
 
         getRecipes,
 

@@ -9,13 +9,20 @@ const crypto = require('node:crypto');
 const root=path.resolve(__dirname,'..');
 const read = file => fs.readFileSync(path.join(root,file),'utf8');
 
-function createApp() {
-    const data = {};
+function createApp(initialData = {}) {
+    const data = structuredClone(initialData);
     const noop = () => {};
     const document = {addEventListener:noop,getElementById:()=>null};
     const context=vm.createContext({console,URL,Date,crypto:crypto.webcrypto,
         structuredClone,document,window:{addEventListener:noop},navigator:{},alert:noop,
-        GlowDB:{load:async(key,defaultValue)=>structuredClone(data[key]??defaultValue),save:async(key,value)=>{data[key]=structuredClone(value)}}});
+        GlowDB:{load:async(key,defaultValue)=>structuredClone(data[key]??defaultValue),save:async(key,value)=>{data[key]=structuredClone(value)},addRecipesOnce:async(marker,records)=>{
+            if (data[marker]) return true;
+            const existing=data.recipes??[];
+            const key=name=>String(name||"").trim().toLowerCase();
+            data.recipes=structuredClone([...existing,...records.filter(r=>!existing.some(e=>e.id===r.id||key(e.name)===key(r.name)))]);
+            data[marker]=true;
+            return true;
+        }}});
     for(const f of ['wellness.js','nutrition.js','recipes.js','recipe-import.js','training.js','training-plans.js','recommendations.js','app.js']) {
         vm.runInContext(read(f), context,{filename:f});
     }
@@ -127,11 +134,41 @@ test('Backup compatibility and new data schema; service worker includes all scri
     assert(!html.includes('Your personal wellness companion'));
     assert(!html.includes('>Wochenplanung</button>'));
     assert(!html.includes('>Einkaufsliste</button>'));
-    for(const match of html.matchAll(/(?:src|href)="([^"]+\?v=11)"/g)){
+    for(const match of html.matchAll(/(?:src|href)="([^"]+\?v=12)"/g)){
         assert(sw.includes('./'+match[1]),match[1]);
         assert(fs.existsSync(path.join(root,match[1].split('?')[0])));
     }
     assert(sw.includes('./training-hero.jpg'));
     assert(fs.existsSync(path.join(root,'training-hero.jpg')));
-    assert.equal(JSON.parse(read('version.json')).version,'1.1');
+    assert.equal(JSON.parse(read('version.json')).version,'1.1.1');
+});
+
+test('New recipes initialize once, preserve existing recipes and can be deleted or scaled', async()=>{
+    const {evalCode,data}=createApp();
+    data.recipes=[{id:"existing",name:"Mein Rezept",favorite:true}];
+    await evalCode('GlowRecipes.initializeDefaults()');
+    assert.equal(data.recipes.length,3);
+    assert.equal(data.recipes[0].favorite,true);
+    const cream=data.recipes.find(r=>r.name==="Protein-Schokocreme");
+    const bars=data.recipes.find(r=>r.name.includes("Haselnuss-Riegel"));
+    assert.equal(cream.servings,2);
+    assert.equal(cream.nutrition.totals.calories,322);
+    assert.equal(cream.nutrition.perServing.calories,161);
+    assert.equal(bars.servings,8);
+    assert.equal(Math.round(bars.nutrition.perServing.calories),227);
+    assert.equal(bars.nutritionEstimated,true);
+    assert.deepEqual(bars.nutrition.incomplete,[]);
+    const one=await evalCode('GlowRecipes.scaleRecipe('+JSON.stringify(cream)+',1)');
+    assert.equal(one.ingredients[0].amount,100);
+    await evalCode('GlowRecipes.deleteRecipe("'+bars.id+'")');
+    await evalCode('GlowRecipes.initializeDefaults()');
+    assert.equal(data.recipes.length,2);
+    assert(data.recipes.some(r=>r.id==="existing"));
+    const restarted=createApp(data);
+    await restarted.evalCode('GlowRecipes.initializeDefaults()');
+    assert.equal(restarted.data.recipes.length,2);
+    const sameName=createApp({recipes:[{id:'custom',name:'Protein-Schokocreme',favorite:true}]});
+    await sameName.evalCode('GlowRecipes.initializeDefaults()');
+    assert.equal(sameName.data.recipes.length,2);
+    assert.equal(sameName.data.recipes[0].id,'custom');
 });
