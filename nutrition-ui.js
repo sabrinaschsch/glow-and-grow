@@ -431,6 +431,7 @@ const GlowNutritionUI = (() => {
                     Meine Lebensmittel
                 </button>
 
+                <button id="myRecipesButton">♡ Meine Rezepte</button>
                 <button id="newFoodButton">
                     + Eigenes Lebensmittel
                 </button>
@@ -478,6 +479,10 @@ const GlowNutritionUI = (() => {
         document.getElementById("newFoodButton")
             .onclick = openCustomFood;
 
+        document.getElementById("myRecipesButton").onclick = async () => {
+            const request=++searchRequest;
+            try { const recipes=await GlowRecipes.getRecipes(); if(request===searchRequest) displayResults(recipes.map(GlowRecipes.createFoodFromRecipe),"Meine Rezepte"); } catch(error){showError(error);}
+        };
         await showRecentFoods();
 
     }
@@ -714,8 +719,7 @@ const GlowNutritionUI = (() => {
                                 food.nutrients.calories !== null
 
                                 ? `${format(food.nutrients.calories)}
-                                   kcal pro 100
-                                   ${escapeHTML(food.unit)}`
+                                   kcal pro ${food.nutritionBasis === 1 ? "Portion" : "100 "+escapeHTML(food.unit)}`
 
                                 : "Nährwerte beim Öffnen laden"
                             }
@@ -885,7 +889,7 @@ const GlowNutritionUI = (() => {
 
     }
 
-    function openPortion(food, amount = 100) {
+    function openPortion(food, amount = food.nutritionBasis === 1 ? 1 : 100) {
 
         searchRequest++;
 
