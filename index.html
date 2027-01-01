@@ -1,335 +1,851 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#FAF5EF">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>Glow & Grow</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF5EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Glow & Grow</title>
 
-    <style>
-        :root {
-            --cream: #FAF5EF;
-            --rose: #B78386;
-            --pink: #F1DFDA;
-            --sage: #929D80;
-            --text: #493D39;
-            --white: #FFFDFC;
-        }
+<style>
+:root {
+    --cream: #FAF5EF;
+    --rose: #B78386;
+    --pink: #F1DFDA;
+    --sage: #929D80;
+    --text: #493D39;
+    --white: #FFFDFC;
+}
 
-        * {
-            box-sizing: border-box;
-        }
+* {
+    box-sizing: border-box;
+}
 
-        body {
-            margin: 0;
-            background: var(--cream);
-            color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        }
+body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 
-        .app {
-            max-width: 500px;
-            margin: auto;
-            padding: 22px 18px 110px;
-        }
+.app {
+    max-width: 500px;
+    margin: auto;
+    padding: 18px 18px 110px;
+}
 
-        header {
-            text-align: center;
-            padding: 20px 0;
-        }
+header {
+    text-align: center;
+    padding: 10px 0 18px;
+}
 
-        .logo {
-            font-family: Georgia, serif;
-            font-style: italic;
-            font-size: 38px;
-            font-weight: normal;
-            margin: 0;
-        }
+.logo {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 36px;
+    font-weight: normal;
+    margin: 0;
+}
 
-        .subtitle {
-            font-size: 9px;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
+.subtitle {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
 
-        h2 {
-            font-size: 23px;
-            margin-bottom: 5px;
-        }
+h2 {
+    font-size: 23px;
+    margin-bottom: 5px;
+}
 
-        h3 {
-            font-size: 16px;
-            margin-top: 0;
-        }
+h3 {
+    font-size: 16px;
+    margin-top: 0;
+}
 
-        .muted {
-            color: #806F68;
-            font-size: 13px;
-        }
+.muted {
+    color: #806F68;
+    font-size: 13px;
+    line-height: 1.5;
+}
 
-        .card {
-            background: var(--white);
-            border-radius: 22px;
-            padding: 20px;
-            margin: 16px 0;
-            box-shadow: 0 4px 18px #493D3908;
-        }
+.card {
+    background: var(--white);
+    border-radius: 22px;
+    padding: 20px;
+    margin: 16px 0;
+    box-shadow: 0 4px 18px #493D3908;
+}
 
-        .nutrition {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
+.nutrition {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
 
-        .circle {
-            width: 120px;
-            height: 120px;
-            flex-shrink: 0;
-            border: 9px solid var(--pink);
-            border-radius: 50%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
+.circle {
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+    border: 9px solid var(--pink);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
 
-        .circle strong {
-            font-size: 25px;
-        }
+.circle strong {
+    font-size: 26px;
+}
 
-        .macros {
-            flex: 1;
-            min-width: 0;
-        }
+.circle small {
+    font-size: 11px;
+}
 
-        .macro {
-            margin-bottom: 12px;
-            font-size: 12px;
-        }
+.macros {
+    flex: 1;
+    min-width: 0;
+}
 
-        .bar {
-            height: 6px;
-            border-radius: 10px;
-            background: var(--pink);
-            margin-top: 5px;
-        }
+.macro {
+    margin-bottom: 12px;
+    font-size: 12px;
+}
 
-        .sage {
-            background: #E1E6D8;
-        }
+.bar {
+    height: 6px;
+    border-radius: 10px;
+    background: var(--pink);
+    margin-top: 5px;
+}
 
-        .tip {
-            background: var(--pink);
-        }
+.sage {
+    background: #E1E6D8;
+}
 
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
+.tip {
+    background: var(--pink);
+}
 
-        .grid .card {
-            margin: 0;
-        }
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
 
-        nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 500px;
-            background: var(--white);
-            display: flex;
-            justify-content: space-around;
-            padding: 12px 4px;
-            padding-bottom: calc(12px + env(safe-area-inset-bottom));
-            border-top: 1px solid var(--pink);
-        }
+.grid .card {
+    margin: 0;
+}
 
-        nav button {
-            border: none;
-            background: transparent;
-            color: var(--text);
-            font-size: 10px;
-            flex: 1;
-            cursor: pointer;
-        }
+nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 500px;
+    background: var(--white);
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 4px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--pink);
+}
 
-        nav span {
-            display: block;
-            font-size: 22px;
-            margin-bottom: 4px;
-        }
+nav button {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 10px;
+    flex: 1;
+    cursor: pointer;
+}
 
-        nav button.active {
-            color: var(--rose);
-            font-weight: bold;
-        }
+nav span {
+    display: block;
+    font-size: 22px;
+    margin-bottom: 4px;
+}
 
-        .page {
-            display: none;
-        }
+nav button.active {
+    color: var(--rose);
+    font-weight: bold;
+}
 
-        .page.active {
-            display: block;
-        }
-    </style>
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 15px 0 6px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #E5DAD4;
+    border-radius: 12px;
+    background: #FCFAF8;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+}
+
+textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.primary {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 15px;
+    background: var(--rose);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+.secondary {
+    background: var(--sage);
+}
+
+.menu-item {
+    width: 100%;
+    border: none;
+    text-align: left;
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.result {
+    background: #E8EBE1;
+    padding: 15px;
+    border-radius: 15px;
+    margin-top: 15px;
+}
+
+.result p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.status {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 12px;
+}
+
+</style>
 </head>
 
 <body>
 
 <div class="app">
 
-    <header>
-        <h1 class="logo">Glow & Grow ♡</h1>
-        <p class="subtitle">
-            Your personal wellness companion
-        </p>
-    </header>
+<header>
+    <h1 class="logo">Glow & Grow ♡</h1>
+    <p class="subtitle">Your personal wellness companion</p>
+</header>
 
-    <section id="home" class="page active">
+<!-- DASHBOARD -->
 
-        <h2>Hey, schön, dass du da bist! ♡</h2>
-        <p class="muted" id="today"></p>
+<section id="home" class="page active">
 
-        <div class="card">
-            <h3>Deine Ernährung heute</h3>
+<h2 id="greeting">Hey, schön, dass du da bist! ♡</h2>
+<p class="muted" id="today"></p>
 
-            <div class="nutrition">
-                <div class="circle">
-                    <strong>0</strong>
-                    <small>kcal</small>
-                </div>
+<div class="card">
+    <h3>Deine Ernährung heute</h3>
 
-                <div class="macros">
-                    <div class="macro">
-                        Eiweiß · 0 g
-                        <div class="bar"></div>
-                    </div>
+    <div class="nutrition">
 
-                    <div class="macro">
-                        Kohlenhydrate · 0 g
-                        <div class="bar"></div>
-                    </div>
-
-                    <div class="macro">
-                        Fett · 0 g
-                        <div class="bar"></div>
-                    </div>
-
-                    <div class="macro">
-                        Ballaststoffe · 0 g
-                        <div class="bar sage"></div>
-                    </div>
-                </div>
-            </div>
+        <div class="circle">
+            <strong>0</strong>
+            <small>von <span id="calorieTarget">–</span> kcal</small>
         </div>
 
-        <div class="card tip">
-            <h3>🌷 Dein Tagesimpuls</h3>
-            <p>Kleine Schritte führen zu großen Veränderungen.</p>
-        </div>
+        <div class="macros">
 
-        <div class="grid">
-            <div class="card">
-                <h3>Training</h3>
-                <p>Noch kein Training erfasst</p>
+            <div class="macro">
+                Eiweiß · 0 / <span id="proteinTarget">–</span> g
+                <div class="bar"></div>
             </div>
 
-            <div class="card">
-                <h3>Schritte</h3>
-                <p>Keine Daten</p>
+            <div class="macro">
+                Kohlenhydrate · 0 / <span id="carbsTarget">–</span> g
+                <div class="bar"></div>
             </div>
+
+            <div class="macro">
+                Fett · 0 / <span id="fatTarget">–</span> g
+                <div class="bar"></div>
+            </div>
+
+            <div class="macro">
+                Ballaststoffe · 0 / <span id="fiberTarget">–</span> g
+                <div class="bar sage"></div>
+            </div>
+
         </div>
+    </div>
+</div>
 
-        <div class="card">
-            <h3>Supplemente & Gewohnheiten</h3>
-            <p class="muted">Deine persönlichen Routinen</p>
-        </div>
+<div class="card tip">
+    <h3>🌷 Dein Tagesimpuls</h3>
+    <p>Kleine Schritte führen zu großen Veränderungen.</p>
+</div>
 
-    </section>
+<div class="grid">
+    <div class="card">
+        <h3>Training</h3>
+        <p class="muted">Noch kein Training erfasst</p>
+    </div>
 
-    <section id="nutrition" class="page">
-        <h2>Ernährung</h2>
-        <div class="card">
-            Dein Ernährungstagebuch entsteht hier.
-        </div>
-    </section>
+    <div class="card">
+        <h3>Schritte</h3>
+        <p class="muted">Keine Daten</p>
+    </div>
+</div>
 
-    <section id="training" class="page">
-        <h2>Training</h2>
-        <div class="card">
-            Deine Trainingspläne und Kurse.
-        </div>
-    </section>
+<div class="card">
+    <h3>Supplemente & Gewohnheiten</h3>
+    <p class="muted">Deine persönlichen Routinen</p>
+</div>
 
-    <section id="progress" class="page">
-        <h2>Fortschritt</h2>
-        <div class="card">
-            Deine persönliche Entwicklung.
-        </div>
-    </section>
+<button class="primary" onclick="openProfile()">
+    Mein Profil & meine Ziele
+</button>
 
-    <section id="more" class="page">
-        <h2>Mehr</h2>
+</section>
 
-        <div class="card">Mein Kochbuch</div>
-        <div class="card">Wochenplanung</div>
-        <div class="card">Einkaufsliste</div>
-        <div class="card">Supplemente</div>
-        <div class="card">Mein Profil</div>
-        <div class="card">Einstellungen</div>
-    </section>
+<!-- ERNÄHRUNG -->
+
+<section id="nutrition" class="page">
+    <h2>Ernährung</h2>
+    <div class="card">
+        <h3>Dein Ernährungstagebuch</h3>
+        <p class="muted">Diese Funktion folgt in einer späteren Version.</p>
+    </div>
+</section>
+
+<!-- TRAINING -->
+
+<section id="training" class="page">
+    <h2>Training</h2>
+    <div class="card">
+        <h3>Deine Trainingspläne</h3>
+        <p class="muted">Diese Funktion folgt in einer späteren Version.</p>
+    </div>
+</section>
+
+<!-- FORTSCHRITT -->
+
+<section id="progress" class="page">
+    <h2>Fortschritt</h2>
+    <div class="card">
+        <h3>Deine persönliche Entwicklung</h3>
+        <p class="muted">Diese Funktion folgt in einer späteren Version.</p>
+    </div>
+</section>
+
+<!-- MENÜ -->
+
+<section id="more" class="page">
+
+    <h2>Mehr</h2>
+
+    <button class="card menu-item" onclick="openProfile()">
+        ♡ Mein Profil
+    </button>
+
+    <div class="card">Mein Kochbuch · demnächst</div>
+    <div class="card">Wochenplanung · demnächst</div>
+    <div class="card">Einkaufsliste · demnächst</div>
+    <div class="card">Supplemente · demnächst</div>
+
+    <button class="card menu-item" onclick="showPage('settings')">
+        ⚙ Einstellungen & Datensicherung
+    </button>
+
+    <p class="muted">Glow & Grow · Version 0.2</p>
+
+</section>
+
+<!-- PROFIL -->
+
+<section id="profilePage" class="page">
+
+<h2>Mein Profil ♡</h2>
+<p class="muted">Deine App. Deine Ziele. Dein Weg.</p>
+
+<form id="profileForm">
+
+<div class="card">
+
+<h3>Über mich</h3>
+
+<label for="name">Vorname</label>
+<input id="name" maxlength="60">
+
+<label for="age">Alter</label>
+<input id="age" type="number" min="18" max="120" required>
+
+<label for="height">Größe in cm</label>
+<input id="height" type="number" min="100" max="250" required>
+
+<label for="weight">Aktuelles Gewicht in kg</label>
+<input id="weight" type="number" min="30" max="400" step="0.1" required>
+
+<label for="goalWeight">Wunschgewicht in kg (optional)</label>
+<input id="goalWeight" type="number" min="30" max="400" step="0.1">
 
 </div>
 
+<div class="card">
+
+<h3>Meine Ziele</h3>
+
+<label for="goal">Mein Hauptziel</label>
+
+<select id="goal">
+    <option value="lose">Fettverlust & Körperstraffung</option>
+    <option value="maintain">Gewicht halten</option>
+    <option value="gain">Muskelaufbau</option>
+</select>
+
+<label for="activity">Meine durchschnittliche Aktivität</label>
+
+<select id="activity">
+    <option value="1.2">Überwiegend sitzend, kaum Sport</option>
+    <option value="1.375">Leicht aktiv</option>
+    <option value="1.55">Regelmäßig aktiv</option>
+    <option value="1.725">Sehr aktiv</option>
+    <option value="1.9">Außergewöhnlich aktiv</option>
+</select>
+
+<p class="muted">
+Berücksichtige deinen Alltag und dein durchschnittliches Training gemeinsam.
+</p>
+
+<label for="sports">Meine Sportarten</label>
+
+<textarea id="sports"
+placeholder="z. B. Hyrox, Crosstraining, Krafttraining"></textarea>
+
+</div>
+
+<div class="card">
+
+<h3>Meine Ernährung</h3>
+
+<label for="diet">Ernährungsweise</label>
+
+<select id="diet">
+    <option value="balanced">Ausgewogen</option>
+    <option value="lowcarb">Kohlenhydratreduziert</option>
+    <option value="highprotein">Eiweißreich</option>
+    <option value="bloodsugar">Blutzuckerfreundlich</option>
+    <option value="vegetarian">Vegetarisch</option>
+    <option value="vegan">Vegan</option>
+</select>
+
+<label for="meals">Mahlzeiten pro Tag</label>
+
+<select id="meals">
+    <option value="2">2 Mahlzeiten</option>
+    <option value="3">3 Mahlzeiten</option>
+    <option value="4">4 Mahlzeiten</option>
+    <option value="5">5 Mahlzeiten</option>
+</select>
+
+<label for="favorites">Lebensmittel, die ich gerne esse</label>
+
+<textarea id="favorites"
+placeholder="z. B. Hähnchen, Kartoffeln, Skyr"></textarea>
+
+<label for="dislikes">Lebensmittel, die ich nicht mag</label>
+
+<textarea id="dislikes"></textarea>
+
+<label for="allergies">Allergien & Unverträglichkeiten</label>
+
+<textarea id="allergies"></textarea>
+
+<label for="cookingTime">Maximale Kochzeit in Minuten</label>
+
+<input id="cookingTime" type="number" min="5" max="300" value="30">
+
+<label for="portions">Übliche Anzahl an Portionen</label>
+
+<input id="portions" type="number" min="1" max="20" value="2">
+
+</div>
+
+<div class="card">
+
+<h3>Meine Nährstoffziele</h3>
+
+<p class="muted">
+Berechne zunächst deine geschätzten Ziele. Anschließend kannst du die Werte individuell anpassen.
+</p>
+
+<button type="button" class="primary secondary"
+onclick="previewTargets()">
+    Meine Ziele berechnen
+</button>
+
+<div id="calculationResult" class="result" hidden></div>
+
+<label for="targetCalories">Kalorien pro Tag</label>
+<input id="targetCalories" type="number" min="1200" max="6000" required>
+
+<label for="targetProtein">Eiweiß in g</label>
+<input id="targetProtein" type="number" min="0" max="500" required>
+
+<label for="targetCarbs">Kohlenhydrate in g</label>
+<input id="targetCarbs" type="number" min="0" max="1000" required>
+
+<label for="targetFat">Fett in g</label>
+<input id="targetFat" type="number" min="0" max="500" required>
+
+<label for="targetFiber">Ballaststoffe in g</label>
+<input id="targetFiber" type="number" min="0" max="100" required>
+
+<p class="muted">
+Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle medizinische oder ernährungsfachliche Beratung.
+</p>
+
+</div>
+
+<button type="submit" class="primary">
+    Mein Profil speichern ♡
+</button>
+
+<p id="profileStatus" class="status" role="status"></p>
+
+</form>
+
+</section>
+
+<!-- EINSTELLUNGEN -->
+
+<section id="settings" class="page">
+
+<h2>Einstellungen</h2>
+
+<div class="card">
+
+<h3>Meine Daten</h3>
+
+<p class="muted">
+Deine persönlichen Angaben werden lokal auf deinem Gerät gespeichert.
+Erstelle regelmäßig eine Sicherung, damit deine Daten nicht verloren gehen.
+</p>
+
+<button class="primary" onclick="backupWithStatus()">
+    Datensicherung herunterladen
+</button>
+
+<p id="backupStatus" class="status" role="status"></p>
+
+<p class="muted">
+Das Wiederherstellen einer Sicherung wird in einer späteren Version ergänzt.
+</p>
+
+</div>
+
+</section>
+
+</div>
+
+<!-- NAVIGATION -->
+
 <nav>
-    <button class="active" onclick="showPage('home', this)">
-        <span>⌂</span>Heute
-    </button>
 
-    <button onclick="showPage('nutrition', this)">
-        <span>♧</span>Ernährung
-    </button>
+<button class="active" data-page="home"
+onclick="showPage('home')">
+<span>⌂</span>Heute
+</button>
 
-    <button onclick="showPage('training', this)">
-        <span>⚡</span>Training
-    </button>
+<button data-page="nutrition"
+onclick="showPage('nutrition')">
+<span>♧</span>Ernährung
+</button>
 
-    <button onclick="showPage('progress', this)">
-        <span>↗</span>Fortschritt
-    </button>
+<button data-page="training"
+onclick="showPage('training')">
+<span>⚡</span>Training
+</button>
 
-    <button onclick="showPage('more', this)">
-        <span>···</span>Mehr
-    </button>
+<button data-page="progress"
+onclick="showPage('progress')">
+<span>↗</span>Fortschritt
+</button>
+
+<button data-page="more"
+onclick="showPage('more')">
+<span>···</span>Mehr
+</button>
+
 </nav>
 
+<script src="database.js"></script>
+<script src="app.js"></script>
+
 <script>
-    document.getElementById("today").textContent =
-        new Date().toLocaleDateString("de-DE", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
 
-    function showPage(id, button) {
-        document.querySelectorAll(".page").forEach(page => {
-            page.classList.remove("active");
-        });
+document.getElementById("today").textContent =
+    new Date().toLocaleDateString("de-DE", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
 
-        document.querySelectorAll("nav button").forEach(item => {
-            item.classList.remove("active");
-        });
+const profileFields = [
+    "name",
+    "age",
+    "height",
+    "weight",
+    "goalWeight",
+    "goal",
+    "activity",
+    "sports",
+    "diet",
+    "meals",
+    "favorites",
+    "dislikes",
+    "allergies",
+    "cookingTime",
+    "portions"
+];
 
-        document.getElementById(id).classList.add("active");
-        button.classList.add("active");
+function showPage(id) {
 
-        window.scrollTo(0, 0);
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.querySelectorAll("nav button").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    const navPage =
+        ["profilePage", "settings"].includes(id)
+        ? "more"
+        : id;
+
+    const navButton = document.querySelector(
+        'nav button[data-page="' + navPage + '"]'
+    );
+
+    if (navButton) {
+        navButton.classList.add("active");
     }
+
+    window.scrollTo(0, 0);
+}
+
+async function openProfile() {
+
+    try {
+
+        await loadProfile();
+
+        if (profile) {
+
+            profileFields.forEach(field => {
+
+                if (profile[field] !== undefined) {
+                    document.getElementById(field).value =
+                        profile[field];
+                }
+
+            });
+
+            if (profile.targets) {
+                fillTargets(profile.targets);
+            }
+        }
+
+        document.getElementById("profileStatus").textContent = "";
+
+        showPage("profilePage");
+
+    } catch (error) {
+        alert("Dein Profil konnte nicht geladen werden.");
+    }
+}
+
+function readProfile() {
+
+    const data = {};
+
+    profileFields.forEach(field => {
+        data[field] =
+            document.getElementById(field).value.trim();
+    });
+
+    return data;
+}
+
+function fillTargets(targets) {
+
+    document.getElementById("targetCalories").value =
+        targets.calories;
+
+    document.getElementById("targetProtein").value =
+        targets.protein;
+
+    document.getElementById("targetCarbs").value =
+        targets.carbs;
+
+    document.getElementById("targetFat").value =
+        targets.fat;
+
+    document.getElementById("targetFiber").value =
+        targets.fiber;
+}
+
+function previewTargets() {
+
+    try {
+
+        for (const id of ["age", "height", "weight", "activity"]) {
+            if (!document.getElementById(id).reportValidity()) {
+                return;
+            }
+        }
+
+        const targets = calculateTargets(readProfile());
+
+        if (targets.calories < 1200) {
+            alert("Der berechnete Wert ist sehr niedrig. Bitte lass deinen Energiebedarf individuell prüfen.");
+            return;
+        }
+
+        fillTargets(targets);
+
+        const result =
+            document.getElementById("calculationResult");
+
+        result.hidden = false;
+
+        result.innerHTML =
+            "<p>Geschätzter Grundumsatz: <strong>" +
+            targets.bmr + " kcal</strong></p>" +
+            "<p>Geschätzter Gesamtumsatz: <strong>" +
+            targets.tdee + " kcal</strong></p>" +
+            "<p>Kalorienrichtwert: <strong>" +
+            targets.calories + " kcal</strong></p>";
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+document.getElementById("profileForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const status =
+        document.getElementById("profileStatus");
+
+    try {
+
+        const data = readProfile();
+
+        const calculated = calculateTargets(data);
+
+        data.targets = {
+
+            bmr: calculated.bmr,
+
+            tdee: calculated.tdee,
+
+            calories: Number(
+                document.getElementById("targetCalories").value
+            ),
+
+            protein: Number(
+                document.getElementById("targetProtein").value
+            ),
+
+            carbs: Number(
+                document.getElementById("targetCarbs").value
+            ),
+
+            fat: Number(
+                document.getElementById("targetFat").value
+            ),
+
+            fiber: Number(
+                document.getElementById("targetFiber").value
+            )
+
+        };
+
+        const macroCalories =
+            data.targets.protein * 4 +
+            data.targets.carbs * 4 +
+            data.targets.fat * 9;
+
+        if (
+            Math.abs(macroCalories - data.targets.calories) >
+            data.targets.calories * 0.1
+        ) {
+            if (!confirm(
+                "Deine Makronährstoffe weichen deutlich von deinem Kalorienziel ab. Trotzdem speichern?"
+            )) {
+                return;
+            }
+        }
+
+        await saveProfile(data);
+
+        status.textContent =
+            "Dein Profil wurde erfolgreich gespeichert. ♡";
+
+        alert("Dein Profil wurde gespeichert. ♡");
+
+        showPage("home");
+
+    } catch (error) {
+
+        status.textContent =
+            "Speichern fehlgeschlagen: " + error.message;
+
+    }
+});
+
+async function backupWithStatus() {
+
+    const status = document.getElementById("backupStatus");
+
+    try {
+        await downloadBackup();
+        status.textContent = "Der Export wurde gestartet. Prüfe bitte deine Downloads.";
+    } catch (error) {
+        status.textContent = "Die Sicherung konnte nicht erstellt werden.";
+    }
+}
+
 </script>
 
 </body>
