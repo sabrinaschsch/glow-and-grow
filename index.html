@@ -379,7 +379,7 @@ textarea {
 </style>
 
 <link rel="stylesheet" href="nutrition.css?v=04">
-
+<link rel="stylesheet" href="recipes.css?v=06">
 </head>
 
 <body>
@@ -558,7 +558,10 @@ textarea {
         ♡ Mein Profil
     </button>
 
-    <div class="card">Mein Kochbuch · demnächst</div>
+    <button class="card menu-item"
+        onclick="showPage('recipesPage')">
+    ♡ Mein Kochbuch
+</button>
     <div class="card">Wochenplanung · demnächst</div>
     <div class="card">Einkaufsliste · demnächst</div>
     <div class="card">Supplemente · demnächst</div>
@@ -568,11 +571,14 @@ textarea {
     </button>
 
     <p class="muted version-info">
-        Glow & Grow · Version 0.5
+        Glow & Grow · Version 0.6
     </p>
 
 </section>
+<!-- KOCHBUCH -->
 
+<section id="recipesPage" class="page">
+</section>
 <!-- PROFIL -->
 
 <section id="profilePage" class="page">
@@ -871,7 +877,7 @@ Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle med
         <small>Aktuell installierte Version</small>
 
         <strong id="currentAppVersion">
-            0.5
+            0.6
         </strong>
 
     </div>
@@ -922,7 +928,7 @@ Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle med
 </div>
 
 <p class="muted version-info">
-    Glow & Grow · Version 0.5
+    Glow & Grow · Version 0.6
     <br>
     Made for your personal wellness journey ♡
 </p>
@@ -966,7 +972,9 @@ onclick="showPage('more')">
 <script src="app.js?v=05"></script>
 <script src="nutrition.js?v=04"></script>
 <script src="nutrition-ui.js?v=04"></script>
-    <script src="update.js?v=05"></script>
+ <script src="recipes.js?v=06"></script>
+<script src="recipes-ui.js?v=06"></script>
+<script src="update.js?v=06"></script>
 
 <script>
 
@@ -1045,7 +1053,7 @@ function showPage(id) {
     document.getElementById(id).classList.add("active");
 
     const navPage =
-        ["profilePage", "settings"].includes(id)
+        ["profilePage", "settings", "recipesPage"].includes(id)
         ? "more"
         : id;
 
@@ -1058,7 +1066,17 @@ function showPage(id) {
     }
 
     window.scrollTo(0, 0);
+if (id === "recipesPage") {
 
+    GlowRecipesUI.render().catch(error => {
+
+        document.getElementById("recipesPage").textContent =
+            "Das Kochbuch konnte nicht geladen werden: " +
+            error.message;
+
+    });
+
+}
     if (id === "nutrition") {
         GlowNutritionUI.render().catch(showNutritionError);
     }
