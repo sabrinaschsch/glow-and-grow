@@ -1,8 +1,13 @@
 {
-    "version": "0.5",
+    "version": "0.6",
     "releaseDate": "2027-01-01",
     "changes": [
-        "Automatische Update-Prüfung",
-        "Verbesserte App-Aktualisierung"
+        "Dein persönliches Kochbuch",
+        "Eigene Rezepte erstellen und bearbeiten",
+        "Automatische Nährwertberechnung",
+        "Flexible Portionsumrechnung",
+        "Rezeptfavoriten und Kategorien",
+        "Rezeptlinks und Originaltexte speichern",
+        "Rezepte ins Ernährungstagebuch übernehmen"
     ]
 }
