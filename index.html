@@ -347,7 +347,35 @@ textarea {
     text-align: center;
     margin-top: 24px;
 }
+/* APP-UPDATES */
 
+.update-banner {
+    background: #E1E6D8;
+    border-radius: 20px;
+    padding: 18px;
+    margin: 0 0 20px;
+}
+
+.update-banner h3 {
+    margin: 0 0 8px;
+}
+
+.update-banner ul {
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.update-status {
+    font-size: 12px;
+    color: #806F68;
+    line-height: 1.5;
+    margin-top: 12px;
+}
+
+.update-banner[hidden] {
+    display: none;
+}
 </style>
 
 <link rel="stylesheet" href="nutrition.css?v=04">
@@ -362,7 +390,33 @@ textarea {
     <h1 class="logo">Glow & Grow ♡</h1>
     <p class="subtitle">Your personal wellness companion</p>
 </header>
+<div id="updateBanner" class="update-banner" hidden>
 
+    <h3>🌷 Ein neues Update ist verfügbar</h3>
+
+    <p class="muted">
+        Glow & Grow entwickelt sich weiter.
+        Version <strong id="newVersionNumber"></strong>
+        steht für dich bereit.
+    </p>
+
+    <ul id="updateChanges"></ul>
+
+    <button
+        type="button"
+        class="primary secondary"
+        onclick="GlowUpdate.installUpdate()">
+
+        Jetzt aktualisieren
+
+    </button>
+
+    <p class="muted">
+        Deine gespeicherten Daten bleiben bei
+        der Aktualisierung erhalten.
+    </p>
+
+</div>
 <!-- DASHBOARD -->
 
 <section id="home" class="page active">
@@ -514,7 +568,7 @@ textarea {
     </button>
 
     <p class="muted version-info">
-        Glow & Grow · Version 0.4
+        Glow & Grow · Version 0.5
     </p>
 
 </section>
@@ -795,7 +849,51 @@ Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle med
     </div>
 
 </div>
+<!-- APP-UPDATES -->
 
+<div class="card">
+
+    <div class="backup-heading">
+
+        <div class="backup-icon green">↻</div>
+
+        <h3>App-Updates</h3>
+
+    </div>
+
+    <p class="muted">
+        Glow & Grow prüft automatisch, ob eine
+        neue Version verfügbar ist.
+    </p>
+
+    <div class="backup-info">
+
+        <small>Aktuell installierte Version</small>
+
+        <strong id="currentAppVersion">
+            0.5
+        </strong>
+
+    </div>
+
+    <button
+        type="button"
+        class="primary secondary"
+        onclick="GlowUpdate.checkForUpdate(true)">
+
+        Nach Updates suchen
+
+    </button>
+
+    <p id="updateStatus"
+       class="update-status"
+       role="status">
+
+        Updates werden geprüft …
+
+    </p>
+
+</div>
 <!-- DATENSCHUTZ -->
 
 <div class="privacy-note">
@@ -824,7 +922,7 @@ Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle med
 </div>
 
 <p class="muted version-info">
-    Glow & Grow · Version 0.4
+    Glow & Grow · Version 0.5
     <br>
     Made for your personal wellness journey ♡
 </p>
@@ -868,6 +966,43 @@ onclick="showPage('more')">
 <script src="app.js?v=05"></script>
 <script src="nutrition.js?v=04"></script>
 <script src="nutrition-ui.js?v=04"></script>
+    <script src="update.js?v=05"></script>
+
+<script>
+
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", async () => {
+
+        try {
+
+            const registration =
+                await navigator.serviceWorker.register(
+                    "./service-worker.js",
+                    {
+                        updateViaCache: "none"
+                    }
+                );
+
+            console.log(
+                "Glow & Grow Service Worker aktiv:",
+                registration.scope
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Service Worker konnte nicht registriert werden:",
+                error
+            );
+
+        }
+
+    });
+
+}
+
+</script>
 
 <script>
 
