@@ -368,54 +368,14 @@ const GlowRecipes = (() => {
     }
 
     function createFoodFromRecipe(recipe) {
-
-        const totalAmount = recipe.ingredients.reduce(
-            (sum, ingredient) =>
-                sum + Number(ingredient.amount),
-            0
-        );
-
-        if (totalAmount <= 0) {
-            throw new Error("Ungültige Rezeptmenge.");
-        }
-
-        const nutrition = calculateNutrition(
-            recipe.ingredients,
-            recipe.servings
-        );
-
-        const nutrients = {};
-
-        nutrientKeys.forEach(key => {
-
-            nutrients[key] = nutrition.incomplete.includes(key)
-                ? null
-                : nutrition.totals[key] / totalAmount * 100;
-
-        });
-
-        return {
-
-            id: "recipe-" + recipe.id,
-
-            name: recipe.name,
-
-            brand: "Mein Kochbuch",
-
-            source: "Glow & Grow",
-
-            unit: "g",
-
-            nutrients,
-
-            servingSize: "1 Portion",
-
-            servingQuantity:
-                totalAmount / recipe.servings
-
-        };
-
-    }
+ const nutrition=calculateNutrition(recipe.ingredients,recipe.servings);
+ const nutrients={};
+ nutrientKeys.forEach(key=>{nutrients[key]=nutrition.incomplete.includes(key)?null:nutrition.perServing[key];});
+ return {id:"recipe-"+recipe.id,name:recipe.name,brand:"Mein Kochbuch",source:"Glow & Grow",unit:"Portion",nutritionBasis:1,nutrients,servingQuantity:1,servingSize:"1 Portion"};
+ }
+ async function addRecipe({date,meal,recipe,portions,planMealId=null}) {
+ return GlowNutrition.addEntry({date,meal:meal==="Snack"?"Snacks":meal,food:createFoodFromRecipe(recipe),amount:portions,planMealId});
+ }
 
     return {
 
@@ -441,8 +401,11 @@ const GlowRecipes = (() => {
 
         searchRecipes,
 
-        createFoodFromRecipe
+        createFoodFromRecipe,
+        addRecipe
 
     };
 
 })();
+
+const GlowRecipeTracking = {addRecipe: GlowRecipes.addRecipe};
