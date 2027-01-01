@@ -139,44 +139,431 @@ function getNutritionTip(consumed, targets) {
     return "Achte heute auf eine ausgewogene Ernährung und ausreichend Erholung.";
 }
 
-// Datensicherung herunterladen
-async function downloadBackup() {
-    const data = await GlowDB.exportData();
 
-    const blob = new Blob(
-        [JSON.stringify(data, null, 2)],
-        { type: "application/json" }
-    );
+/* =========================================
+   DATENSICHERUNG
+   ========================================= */
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+// Datum und Uhrzeit formatieren
+function formatBackupDate(value) {
 
-    link.href = url;
+    if (!value) {
+        return "Noch keine";
+    }
 
-    link.download =
-        "GlowAndGrow_Backup_" +
-        new Date().toISOString().slice(0, 10) +
-        ".json";
+    const date = new Date(value);
 
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    if (!Number.isFinite(date.getTime())) {
+        return "Unbekannt";
+    }
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return date.toLocaleString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    }) + " Uhr";
+
 }
 
-// App initialisieren
-async function initializeApp() {
-    try {
-        await loadProfile();
-        updateDashboard();
-    } catch (error) {
-        console.error("Fehler beim Laden der App:", error);
-        alert("Deine gespeicherten Daten konnten nicht geladen werden.");
+
+// Datensicherungsinformationen aktualisieren
+async function updateBackupInfo() {
+
+    const lastBackup = await GlowDB.getLastBackup();
+
+    const lastRestore = await GlowDB.getLastRestore();
+
+    const backupElement = document.getElementById(
+        "lastBackupDate"
+    );
+
+    const restoreElement = document.getElementById(
+        "lastRestoreDate"
+    );
+
+    if (backupElement) {
+
+        backupElement.textContent =
+            formatBackupDate(lastBackup);
+
     }
+
+    if (restoreElement) {
+
+        restoreElement.textContent =
+            formatBackupDate(lastRestore);
+
+    }
+
+}
+
+
+// Datensicherung herunterladen
+async function downloadBackup() {
+
+    try {
+
+        const data = await GlowDB.exportData();
+
+        const blob = new Blob(
+
+            [JSON.stringify(data, null, 2)],
+
+            { type: "application/json" }
+
+        );
+
+        const date = new Date();
+
+        const dateString = [
+
+            date.getFullYear(),
+
+            String(date.getMonth() + 1)
+                .padStart(2, "0"),
+
+            String(date.getDate())
+                .padStart(2, "0")
+
+        ].join("-");
+
+        const timeString = [
+
+            String(date.getHours())
+                .padStart(2, "0"),
+
+            String(date.getMinutes())
+                .padStart(2, "0"),
+
+            String(date.getSeconds())
+                .padStart(2, "0")
+
+        ].join("-");
+
+        const filename =
+
+            "GlowAndGrow_Backup_" +
+
+            dateString + "_" +
+
+            timeString +
+
+            ".json";
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download = filename;
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(() => {
+
+            URL.revokeObjectURL(url);
+
+        }, 60000);
+
+        await GlowDB.markBackupCreated(
+            data.exportedAt
+        );
+
+        await updateBackupInfo();
+
+        alert(
+
+            "Deine Datensicherung wurde erstellt. ♡\n\n" +
+
+            "Bitte überprüfe, ob die Datei in deinen Downloads oder in der Dateien-App gespeichert wurde."
+
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Fehler bei der Datensicherung:",
+            error
+        );
+
+        alert(
+
+            "Die Datensicherung konnte nicht vollständig abgeschlossen werden.\n\n" +
+
+            error.message
+
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   DATEN WIEDERHERSTELLEN
+   ========================================= */
+
+// Dateiauswahl öffnen
+function selectBackupFile() {
+
+    const input = document.getElementById(
+        "backupFileInput"
+    );
+
+    if (!input) {
+
+        alert(
+            "Die Dateiauswahl ist noch nicht eingerichtet."
+        );
+
+        return;
+
+    }
+
+    input.value = "";
+
+    input.click();
+
+}
+
+
+// Sicherungsdatei einlesen
+async function restoreBackup(event) {
+
+    const input = event.target;
+
+    const file = input.files?.[0];
+
+    if (!file) {
+        return;
+    }
+
+    try {
+
+        if (!file.name.toLowerCase().endsWith(".json")) {
+
+            throw new Error(
+
+                "Bitte wähle eine Glow & Grow Datensicherung im JSON-Format aus."
+
+            );
+
+        }
+
+        // Datei einlesen
+        const text = await file.text();
+
+        let backup;
+
+        try {
+
+            backup = JSON.parse(text);
+
+        } catch {
+
+            throw new Error(
+
+                "Die Datei konnte nicht gelesen werden oder ist beschädigt."
+
+            );
+
+        }
+
+        // Datensicherung prüfen
+        GlowDB.validateBackup(backup);
+
+        const info = GlowDB.getBackupInfo(
+            backup
+        );
+
+        // Vorschau der enthaltenen Daten
+        const preview =
+
+            "DATENSICHERUNG WIEDERHERSTELLEN\n\n" +
+
+            "Erstellt am: " +
+
+            formatBackupDate(info.exportedAt) +
+
+            "\n\n" +
+
+            "Enthaltene Daten:\n\n" +
+
+            "Persönliches Profil: " +
+
+            (info.hasProfile ? "Ja" : "Nein") +
+
+            "\n" +
+
+            "Erfasste Ernährungstage: " +
+
+            info.nutritionDays +
+
+            "\n" +
+
+            "Lebensmitteleinträge: " +
+
+            info.nutritionEntries +
+
+            "\n" +
+
+            "Favoriten: " +
+
+            info.favorites +
+
+            "\n" +
+
+            "Eigene Lebensmittel: " +
+
+            info.customFoods +
+
+            "\n" +
+
+            "Gespeicherte Datenbereiche: " +
+
+            info.dataFields +
+
+            "\n\n" +
+
+            "Möchtest du diese Datensicherung wiederherstellen?";
+
+        const approved = confirm(preview);
+
+        if (!approved) {
+            return;
+        }
+
+        // Zusätzliche Sicherheitsabfrage
+        const finalApproval = confirm(
+
+            "ACHTUNG!\n\n" +
+
+            "Alle aktuell gespeicherten Daten werden durch die ausgewählte Datensicherung ersetzt.\n\n" +
+
+            "Wenn du deine aktuellen Daten behalten möchtest, brich jetzt ab und erstelle zuerst eine neue Datensicherung.\n\n" +
+
+            "Möchtest du wirklich fortfahren?"
+
+        );
+
+        if (!finalApproval) {
+            return;
+        }
+
+        // Datensicherung importieren
+        await GlowDB.importData(backup);
+
+        alert(
+
+            "Deine Daten wurden erfolgreich wiederhergestellt. ♡\n\n" +
+
+            "Glow & Grow wird jetzt neu geladen."
+
+        );
+
+        window.location.reload();
+
+    } catch (error) {
+
+        console.error(
+            "Fehler bei der Wiederherstellung:",
+            error
+        );
+
+        alert(
+
+            "Die Datensicherung konnte nicht wiederhergestellt werden.\n\n" +
+
+            error.message
+
+        );
+
+    } finally {
+
+        input.value = "";
+
+    }
+
+}
+
+
+// Dateiauswahl vorbereiten
+function initializeBackupControls() {
+
+    const input = document.getElementById(
+        "backupFileInput"
+    );
+
+    if (input) {
+
+        input.addEventListener(
+            "change",
+            restoreBackup
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   APP INITIALISIEREN
+   ========================================= */
+
+async function initializeApp() {
+
+    try {
+
+        await loadProfile();
+
+        updateDashboard();
+
+    } catch (error) {
+
+        console.error(
+            "Fehler beim Laden der App:",
+            error
+        );
+
+        alert(
+
+            "Deine gespeicherten Daten konnten nicht geladen werden."
+
+        );
+
+    }
+
+    try {
+
+        initializeBackupControls();
+
+        await updateBackupInfo();
+
+    } catch (error) {
+
+        console.error(
+
+            "Fehler beim Laden der Datensicherungsinformationen:",
+
+            error
+
+        );
+
+    }
+
 }
 
 document.addEventListener(
+
     "DOMContentLoaded",
+
     initializeApp
+
 );
