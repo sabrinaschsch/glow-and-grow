@@ -5,6 +5,12 @@ const GlowNutritionUI = (() => {
     let selectedFood = null;
     let editingEntry = null;
 
+    let searchResults = [];
+    let searchQuery = "";
+    let searchBrand = "";
+    let searchPage = 1;
+    let searchRequest = 0;
+
     const meals = [
         "Frühstück",
         "Mittagessen",
@@ -12,99 +18,88 @@ const GlowNutritionUI = (() => {
         "Snacks"
     ];
 
-    const labels = {
-        calories: "Kalorien",
-        protein: "Protein",
-        carbs: "Kohlenhydrate",
-        fat: "Fett",
-        fiber: "Ballaststoffe"
-    };
-
-    function escapeHTML(value) {
-        return String(value ?? "").replace(
-            /[&<>"']/g,
-            char => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
-            })[char]
-        );
+    function container() {
+        return document.getElementById("nutritionContent");
     }
 
-    function formatNumber(value) {
-        if (value === null || value === undefined) {
+    function escapeHTML(value) {
+
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+    }
+
+    function format(value) {
+
+        if (
+            value === null ||
+            value === undefined
+        ) {
             return "–";
         }
 
         return Number(value).toLocaleString("de-DE", {
             maximumFractionDigits: 1
         });
+
     }
 
-    function formatDate(date) {
-        return new Date(
-            date + "T12:00:00"
-        ).toLocaleDateString("de-DE", {
-            weekday: "long",
-            day: "numeric",
-            month: "long"
-        });
+    function safeImage(url) {
+
+        try {
+
+            const image = new URL(url);
+
+            return image.protocol === "https:"
+                ? image.href
+                : "";
+
+        } catch {
+
+            return "";
+
+        }
+
     }
 
-    function changeDate(days) {
+    function showError(error) {
 
-        const date = new Date(selectedDate + "T12:00:00");
+        alert(
+            error.message ||
+            "Es ist ein Fehler aufgetreten."
+        );
 
-        date.setDate(date.getDate() + days);
-
-        selectedDate = [
-            date.getFullYear(),
-            String(date.getMonth() + 1).padStart(2, "0"),
-            String(date.getDate()).padStart(2, "0")
-        ].join("-");
-
-        render();
-    }
-
-    function setDate(date) {
-        if (!date) return;
-        selectedDate = date;
-        render();
     }
 
     async function render() {
 
-        const container =
-            document.getElementById("nutritionContent");
+        searchRequest++;
 
-        if (!container) return;
+        const data = await GlowNutrition.getDailyTotals(
+            selectedDate
+        );
 
-        const daily =
-            await GlowNutrition.getDailyTotals(selectedDate);
+        const totals = data.totals;
 
-        container.innerHTML = `
+        let html = `
 
             <div class="nutrition-date">
 
-                <button onclick="GlowNutritionUI.changeDate(-1)">
+                <button id="nutritionPreviousDay">
                     ‹
                 </button>
 
-                <div>
-                    <strong>
-                        ${selectedDate === GlowNutrition.today()
-                            ? "Heute"
-                            : formatDate(selectedDate)}
-                    </strong>
+                <input
+                    type="date"
+                    id="nutritionDate"
+                    value="${escapeHTML(selectedDate)}"
+                >
 
-                    <input type="date"
-                        value="${selectedDate}"
-                        onchange="GlowNutritionUI.setDate(this.value)">
-                </div>
-
-                <button onclick="GlowNutritionUI.changeDate(1)">
+                <button id="nutritionNextDay">
                     ›
                 </button>
 
@@ -112,166 +107,332 @@ const GlowNutritionUI = (() => {
 
             <div class="nutrition-card">
 
-                <h3>Deine Tagesübersicht</h3>
-
-                <div class="nutrition-calories">
-                    ${formatNumber(daily.totals.calories)}
-                    <small>kcal</small>
+                <div class="nutrition-total-title">
+                    Deine Ernährung
                 </div>
 
-                ${Object.keys(labels).filter(
-                    key => key !== "calories"
-                ).map(key => `
+                <div class="nutrition-calories">
+                    ${format(totals.calories)} kcal
+                </div>
 
-                    <div class="nutrition-row">
-                        <span>${labels[key]}</span>
-                        <strong>
-                            ${formatNumber(daily.totals[key])} g
-                            ${daily.incomplete[key] ? "*" : ""}
-                        </strong>
+                <div class="nutrition-macro-grid">
+
+                    <div>
+                        <strong>${format(totals.protein)} g</strong>
+                        <span>Eiweiß</span>
                     </div>
 
-                `).join("")}
+                    <div>
+                        <strong>${format(totals.carbs)} g</strong>
+                        <span>Kohlenhydrate</span>
+                    </div>
 
-                ${Object.values(daily.incomplete).some(Boolean)
-                    ? `<small>
-                        * Einige Nährwertangaben fehlen.
-                       </small>`
-                    : ""}
+                    <div>
+                        <strong>${format(totals.fat)} g</strong>
+                        <span>Fett</span>
+                    </div>
+
+                    <div>
+                        <strong>${format(totals.fiber)} g</strong>
+                        <span>Ballaststoffe</span>
+                    </div>
+
+                </div>
+
+                ${
+                    Object.values(data.incomplete).some(Boolean)
+                    ? `<p class="nutrition-hint">
+                        Bei einzelnen Lebensmitteln fehlen Nährwertangaben.
+                       </p>`
+                    : ""
+                }
 
             </div>
 
-            ${meals.map(meal => {
+        `;
 
-                const entries = daily.entries.filter(
-                    entry => entry.meal === meal
-                );
+        meals.forEach((meal, mealIndex) => {
 
-                const calories = entries.reduce(
-                    (sum, entry) =>
-                        sum + (entry.nutrients.calories || 0),
-                    0
-                );
+            const entries = data.entries.filter(
+                entry => entry.meal === meal
+            );
 
-                return `
+            const calories = entries.reduce(
+                (sum, entry) =>
+                    sum + (entry.nutrients.calories || 0),
+                0
+            );
 
-                    <div class="nutrition-card">
+            html += `
 
-                        <div class="nutrition-meal-header">
+                <div class="nutrition-card">
 
-                            <div>
-                                <h3>${meal}</h3>
-                                <small>
-                                    ${formatNumber(calories)} kcal
-                                </small>
-                            </div>
+                    <div class="meal-header">
 
-                            <button class="nutrition-add"
-                                onclick="GlowNutritionUI.openSearch('${meal}')">
-                                +
-                            </button>
+                        <div>
+
+                            <h3>${escapeHTML(meal)}</h3>
+
+                            <span>
+                                ${format(calories)} kcal
+                            </span>
 
                         </div>
 
-                        ${entries.length === 0
-                            ? `<p class="nutrition-muted">
-                                Noch nichts eingetragen
-                               </p>`
-                            : entries.map(entry => `
+                        <button
+                            class="meal-add"
+                            data-meal="${mealIndex}"
+                        >
+                            +
+                        </button>
 
-                                <div class="nutrition-entry">
+                    </div>
 
-                                    <div>
-                                        <strong>
-                                            ${escapeHTML(entry.food.name)}
-                                        </strong>
+            `;
 
-                                        <small>
-                                            ${entry.amount}
-                                            ${escapeHTML(entry.food.unit)}
-                                            ·
-                                            ${formatNumber(entry.nutrients.calories)}
-                                            kcal
-                                        </small>
-                                    </div>
+            if (entries.length === 0) {
 
-                                    <button
-                                        onclick="GlowNutritionUI.editEntry('${entry.id}')">
-                                        ✎
-                                    </button>
+                html += `
 
-                                    <button
-                                        onclick="GlowNutritionUI.removeEntry('${entry.id}')">
-                                        ×
-                                    </button>
+                    <p class="nutrition-hint">
+                        Noch nichts eingetragen
+                    </p>
 
-                                </div>
+                `;
 
-                            `).join("")}
+            }
+
+            entries.forEach(entry => {
+
+                html += `
+
+                    <div class="nutrition-entry">
+
+                        <div class="nutrition-entry-info">
+
+                            <strong>
+                                ${escapeHTML(entry.food.name)}
+                            </strong>
+
+                            <span>
+
+                                ${format(entry.amount)}
+                                ${escapeHTML(entry.food.unit)}
+
+                                ·
+
+                                ${format(entry.nutrients.calories)}
+                                kcal
+
+                            </span>
+
+                        </div>
+
+                        <button
+                            class="entry-edit"
+                            data-id="${escapeHTML(entry.id)}"
+                        >
+                            ✎
+                        </button>
+
+                        <button
+                            class="entry-delete"
+                            data-id="${escapeHTML(entry.id)}"
+                        >
+                            ×
+                        </button>
 
                     </div>
 
                 `;
 
-            }).join("")}
+            });
 
-        `;
+            html += `</div>`;
+
+        });
+
+        container().innerHTML = html;
+
+        document.getElementById("nutritionDate")
+            .addEventListener("change", event => {
+
+                if (event.target.value) {
+
+                    selectedDate = event.target.value;
+
+                    render().catch(showError);
+
+                }
+
+            });
+
+        document.getElementById("nutritionPreviousDay")
+            .onclick = () => changeDay(-1);
+
+        document.getElementById("nutritionNextDay")
+            .onclick = () => changeDay(1);
+
+        container().querySelectorAll(".meal-add")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    openSearch(
+                        meals[Number(button.dataset.meal)]
+                    ).catch(showError);
+
+                };
+
+            });
+
+        container().querySelectorAll(".entry-edit")
+            .forEach(button => {
+
+                button.onclick = () =>
+                    editEntry(button.dataset.id)
+                        .catch(showError);
+
+            });
+
+        container().querySelectorAll(".entry-delete")
+            .forEach(button => {
+
+                button.onclick = () =>
+                    removeEntry(button.dataset.id)
+                        .catch(showError);
+
+            });
+
     }
 
-    function openSearch(meal) {
+    function changeDay(amount) {
+
+        const date = new Date(
+            selectedDate + "T12:00:00"
+        );
+
+        date.setDate(
+            date.getDate() + amount
+        );
+
+        selectedDate = [
+
+            date.getFullYear(),
+
+            String(date.getMonth() + 1)
+                .padStart(2, "0"),
+
+            String(date.getDate())
+                .padStart(2, "0")
+
+        ].join("-");
+
+        render().catch(showError);
+
+    }
+
+    async function openSearch(meal) {
+
+        searchRequest++;
 
         selectedMeal = meal;
         editingEntry = null;
 
-        const container =
-            document.getElementById("nutritionContent");
+        searchResults = [];
+        searchQuery = "";
+        searchBrand = "";
+        searchPage = 1;
 
-        container.innerHTML = `
+        container().innerHTML = `
 
-            <button class="nutrition-back"
-                onclick="GlowNutritionUI.render()">
+            <button
+                class="nutrition-back"
+                id="backToNutrition"
+            >
                 ‹ Zurück
             </button>
 
-            <h2>${meal}</h2>
+            <h2>${escapeHTML(meal)}</h2>
 
             <div class="nutrition-card">
 
-                <input id="foodSearch"
-                    type="search"
-                    placeholder="Lebensmittel suchen …">
+                <form id="foodSearchForm">
 
-                <button class="nutrition-primary"
-                    onclick="GlowNutritionUI.search()">
-                    Suchen
-                </button>
+                    <label class="nutrition-label">
+                        Lebensmittel
+                    </label>
 
-                <input id="barcodeInput"
-                    inputmode="numeric"
-                    placeholder="Barcode eingeben">
+                    <input
+                        id="foodSearch"
+                        type="search"
+                        placeholder="z. B. Skyr, Haferflocken"
+                        autocomplete="off"
+                    >
 
-                <button class="nutrition-secondary"
-                    onclick="GlowNutritionUI.searchBarcode()">
-                    Barcode suchen
-                </button>
+                    <label class="nutrition-label">
+                        Marke (optional)
+                    </label>
+
+                    <input
+                        id="brandSearch"
+                        type="search"
+                        placeholder="z. B. Milbona, Arla"
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="submit"
+                        class="nutrition-primary"
+                    >
+                        Lebensmittel suchen
+                    </button>
+
+                </form>
+
+                <div class="nutrition-divider"></div>
+
+                <form id="barcodeForm">
+
+                    <label class="nutrition-label">
+                        Barcode
+                    </label>
+
+                    <input
+                        id="barcodeInput"
+                        type="text"
+                        inputmode="numeric"
+                        placeholder="Barcodenummer eingeben"
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="submit"
+                        class="nutrition-secondary"
+                    >
+                        Barcode suchen
+                    </button>
+
+                </form>
 
             </div>
 
-            <div class="nutrition-card">
+            <div class="nutrition-quick-actions">
 
-                <button class="nutrition-secondary"
-                    onclick="GlowNutritionUI.showFavorites()">
-                    ♡ Meine Favoriten
+                <button id="recentFoodsButton">
+                    ◷ Zuletzt verwendet
                 </button>
 
-                <button class="nutrition-secondary"
-                    onclick="GlowNutritionUI.showCustomFoods()">
+                <button id="favoriteFoodsButton">
+                    ♡ Favoriten
+                </button>
+
+                <button id="customFoodsButton">
                     Meine Lebensmittel
                 </button>
 
-                <button class="nutrition-secondary"
-                    onclick="GlowNutritionUI.openCustomFood()">
-                    + Eigenes Lebensmittel erstellen
+                <button id="newFoodButton">
+                    + Eigenes Lebensmittel
                 </button>
 
             </div>
@@ -280,442 +441,1152 @@ const GlowNutritionUI = (() => {
 
         `;
 
-        document.getElementById("foodSearch")
-            .addEventListener("keydown", event => {
+        document.getElementById("backToNutrition")
+            .onclick = () =>
+                render().catch(showError);
 
-                if (event.key === "Enter") {
-                    search();
-                }
+        document.getElementById("foodSearchForm")
+            .onsubmit = event => {
 
-            });
+                event.preventDefault();
+
+                search().catch(showError);
+
+            };
+
+        document.getElementById("barcodeForm")
+            .onsubmit = event => {
+
+                event.preventDefault();
+
+                searchBarcode().catch(showError);
+
+            };
+
+        document.getElementById("recentFoodsButton")
+            .onclick = () =>
+                showRecentFoods().catch(showError);
+
+        document.getElementById("favoriteFoodsButton")
+            .onclick = () =>
+                showFavorites().catch(showError);
+
+        document.getElementById("customFoodsButton")
+            .onclick = () =>
+                showCustomFoods().catch(showError);
+
+        document.getElementById("newFoodButton")
+            .onclick = openCustomFood;
+
+        await showRecentFoods();
+
     }
 
-    async function search() {
+    async function search(loadMore = false) {
 
-        const query =
-            document.getElementById("foodSearch").value;
+        const results = document.getElementById(
+            "foodResults"
+        );
 
-        const results =
-            document.getElementById("foodResults");
-
-        if (query.trim().length < 3) {
-            results.textContent =
-                "Bitte mindestens drei Zeichen eingeben.";
+        if (!results) {
             return;
         }
 
-        results.textContent = "Lebensmittel werden gesucht …";
+        const request = ++searchRequest;
+
+        if (!loadMore) {
+
+            searchQuery = document
+                .getElementById("foodSearch")
+                .value.trim();
+
+            searchBrand = document
+                .getElementById("brandSearch")
+                .value.trim();
+
+            searchPage = 1;
+            searchResults = [];
+
+        }
+
+        if (
+            searchQuery.length < 2 &&
+            searchBrand.length < 2
+        ) {
+
+            results.textContent =
+                "Bitte gib mindestens zwei Zeichen ein.";
+
+            return;
+
+        }
+
+        results.innerHTML = `
+
+            <p class="nutrition-hint">
+                Lebensmittel werden gesucht …
+            </p>
+
+        `;
 
         try {
 
-            const foods =
-                await GlowNutrition.searchFoods(query);
+            const foods = await GlowNutrition.searchFoods(
 
-            displayResults(foods);
+                searchQuery,
+
+                searchBrand,
+
+                searchPage
+
+            );
+
+            if (
+                request !== searchRequest ||
+                !document.getElementById("foodResults")
+            ) {
+                return;
+            }
+
+            searchResults = Array.from(
+
+                new Map(
+
+                    [...searchResults, ...foods]
+                        .map(food => [food.id, food])
+
+                ).values()
+
+            );
+
+            displayResults(
+
+                searchResults,
+
+                "Suchergebnisse",
+
+                true
+
+            );
 
         } catch (error) {
+
+            if (request !== searchRequest) {
+                return;
+            }
 
             results.textContent = error.message;
 
         }
+
     }
 
     async function searchBarcode() {
 
-        const barcode =
-            document.getElementById("barcodeInput").value;
+        const results = document.getElementById(
+            "foodResults"
+        );
 
-        const results =
-            document.getElementById("foodResults");
+        const barcode = document
+            .getElementById("barcodeInput")
+            .value.trim();
 
-        results.textContent = "Produkt wird gesucht …";
+        const request = ++searchRequest;
+
+        results.textContent =
+            "Produkt wird gesucht …";
 
         try {
 
-            const food =
-                await GlowNutrition.findBarcode(barcode);
+            const food = await GlowNutrition.findBarcode(
+                barcode
+            );
 
-            displayResults(food ? [food] : []);
+            if (request !== searchRequest) {
+                return;
+            }
+
+            if (!food) {
+
+                results.textContent =
+                    "Kein Produkt zu diesem Barcode gefunden.";
+
+                return;
+
+            }
+
+            displayResults(
+                [food],
+                "Gefundenes Produkt"
+            );
 
         } catch (error) {
 
-            results.textContent = error.message;
+            if (request === searchRequest) {
+
+                results.textContent = error.message;
+
+            }
 
         }
+
     }
 
-    function displayResults(foods) {
+    function displayResults(
+        foods,
+        title = "Lebensmittel",
+        allowMore = false
+    ) {
 
-        const container =
-            document.getElementById("foodResults");
+        const results = document.getElementById(
+            "foodResults"
+        );
 
-        if (!container) return;
-
-        container.innerHTML = "";
-
-        if (foods.length === 0) {
-
-            container.textContent =
-                "Keine Lebensmittel gefunden.";
-
+        if (!results) {
             return;
         }
 
-        foods.forEach(food => {
+        let html = `
 
-            const button =
-                document.createElement("button");
+            <div class="food-results-header">
 
-            button.className = "nutrition-food-result";
+                <h3>${escapeHTML(title)}</h3>
 
-            button.innerHTML = `
-
-                <strong>${escapeHTML(food.name)}</strong>
-
-                <small>${escapeHTML(food.brand)}</small>
-
-                <small>
-                    ${formatNumber(food.nutrients.calories)}
-                    kcal pro 100 ${escapeHTML(food.unit)}
-                </small>
-
-            `;
-
-            button.onclick = () => openPortion(food);
-
-            container.appendChild(button);
-
-        });
-    }
-
-    async function showFavorites() {
-        displayResults(await GlowNutrition.getFavorites());
-    }
-
-    async function showCustomFoods() {
-        displayResults(await GlowNutrition.getCustomFoods());
-    }
-
-    function openPortion(food, amount = 100) {
-
-        selectedFood = food;
-
-        const container =
-            document.getElementById("nutritionContent");
-
-        container.innerHTML = `
-
-            <button class="nutrition-back"
-                onclick="GlowNutritionUI.openSearch('${selectedMeal}')">
-                ‹ Zurück
-            </button>
-
-            <div class="nutrition-card">
-
-                <h2>${escapeHTML(food.name)}</h2>
-
-                <p>${escapeHTML(food.brand)}</p>
-
-                <label>
-                    Menge in ${escapeHTML(food.unit)}
-                </label>
-
-                <input id="foodAmount"
-                    type="number"
-                    min="1"
-                    step="0.1"
-                    value="${amount}"
-                    oninput="GlowNutritionUI.updatePortion()">
-
-                <label>Mahlzeit</label>
-
-                <select id="foodMeal">
-
-                    ${meals.map(meal => `
-                        <option
-                            ${meal === selectedMeal
-                                ? "selected" : ""}>
-                            ${meal}
-                        </option>
-                    `).join("")}
-
-                </select>
-
-                <div id="portionNutrients"></div>
-
-                <button class="nutrition-primary"
-                    onclick="GlowNutritionUI.saveEntry()">
-                    ${editingEntry
-                        ? "Änderungen speichern"
-                        : "Zum Tagebuch hinzufügen"}
-                </button>
-
-                <button class="nutrition-secondary"
-                    onclick="GlowNutritionUI.favorite()">
-                    ♡ Favorit hinzufügen / entfernen
-                </button>
+                <span>${foods.length} geladen</span>
 
             </div>
 
         `;
 
+        if (foods.length === 0) {
+
+            html += `
+
+                <p class="nutrition-hint">
+                    Keine passenden Lebensmittel gefunden.
+                </p>
+
+            `;
+
+        }
+
+        foods.forEach((food, index) => {
+
+            const image = safeImage(food.image);
+
+            html += `
+
+                <button
+                    class="food-result"
+                    data-index="${index}"
+                >
+
+                    <div class="food-result-image">
+
+                        ${
+                            image
+
+                            ? `<img
+                                src="${escapeHTML(image)}"
+                                alt=""
+                                loading="lazy"
+                                onerror="this.style.display='none'"
+                               >`
+
+                            : `<span>♡</span>`
+                        }
+
+                    </div>
+
+                    <div class="food-result-info">
+
+                        <strong>
+                            ${escapeHTML(food.name)}
+                        </strong>
+
+                        <span class="food-brand">
+                            ${escapeHTML(food.brand || "")}
+                        </span>
+
+                        <span class="food-result-calories">
+
+                            ${
+                                food.nutrients.calories !== null
+
+                                ? `${format(food.nutrients.calories)}
+                                   kcal pro 100
+                                   ${escapeHTML(food.unit)}`
+
+                                : "Nährwerte beim Öffnen laden"
+                            }
+
+                        </span>
+
+                        ${
+                            food.quantity
+
+                            ? `<span class="food-quantity">
+                                ${escapeHTML(food.quantity)}
+                               </span>`
+
+                            : ""
+                        }
+
+                    </div>
+
+                    <span class="food-result-arrow">
+                        ›
+                    </span>
+
+                </button>
+
+            `;
+
+        });
+
+        if (allowMore) {
+
+            html += `
+
+                <button
+                    id="loadMoreFoods"
+                    class="nutrition-secondary"
+                >
+                    Weitere Ergebnisse laden
+                </button>
+
+            `;
+
+        }
+
+        results.innerHTML = html;
+
+        results.querySelectorAll(".food-result")
+            .forEach(button => {
+
+                button.onclick = async () => {
+
+                    const food = foods[
+                        Number(button.dataset.index)
+                    ];
+
+                    const request = ++searchRequest;
+
+                    button.disabled = true;
+
+                    try {
+
+                        const detailedFood =
+                            await GlowNutrition.getFoodDetails(
+                                food
+                            );
+
+                        if (request !== searchRequest) {
+                            return;
+                        }
+
+                        if (
+                            detailedFood.nutrients.calories === null
+                        ) {
+
+                            alert(
+                                "Für dieses Produkt fehlen die Kalorienangaben. Du kannst es als eigenes Lebensmittel anlegen."
+                            );
+
+                            return;
+
+                        }
+
+                        openPortion(detailedFood);
+
+                    } catch (error) {
+
+                        showError(error);
+
+                    } finally {
+
+                        button.disabled = false;
+
+                    }
+
+                };
+
+            });
+
+        const moreButton = document.getElementById(
+            "loadMoreFoods"
+        );
+
+        if (moreButton) {
+
+            moreButton.onclick = () => {
+
+                searchPage++;
+
+                search(true).catch(showError);
+
+            };
+
+        }
+
+    }
+
+    async function showRecentFoods() {
+
+        const request = ++searchRequest;
+
+        const foods =
+            await GlowNutrition.getRecentFoods();
+
+        if (request === searchRequest) {
+
+            displayResults(
+                foods,
+                "Zuletzt verwendet"
+            );
+
+        }
+
+    }
+
+    async function showFavorites() {
+
+        const request = ++searchRequest;
+
+        const foods =
+            await GlowNutrition.getFavorites();
+
+        if (request === searchRequest) {
+
+            displayResults(
+                foods,
+                "Meine Favoriten"
+            );
+
+        }
+
+    }
+
+    async function showCustomFoods() {
+
+        const request = ++searchRequest;
+
+        const foods =
+            await GlowNutrition.getCustomFoods();
+
+        if (request === searchRequest) {
+
+            displayResults(
+                foods,
+                "Meine Lebensmittel"
+            );
+
+        }
+
+    }
+
+    function openPortion(food, amount = 100) {
+
+        searchRequest++;
+
+        selectedFood = food;
+
+        const portions =
+            GlowNutrition.getPortions(food);
+
+        const image = safeImage(food.image);
+
+        container().innerHTML = `
+
+            <button
+                class="nutrition-back"
+                id="portionBack"
+            >
+                ‹ Zurück
+            </button>
+
+            <div class="nutrition-card">
+
+                ${
+                    image
+
+                    ? `<img
+                        class="portion-product-image"
+                        src="${escapeHTML(image)}"
+                        alt=""
+                        onerror="this.style.display='none'"
+                       >`
+
+                    : ""
+                }
+
+                <h2>${escapeHTML(food.name)}</h2>
+
+                <p class="food-brand">
+                    ${escapeHTML(food.brand)}
+                </p>
+
+                <p class="nutrition-hint">
+                    ${escapeHTML(food.source || "")}
+                </p>
+
+                <button
+                    class="nutrition-secondary"
+                    id="favoriteFood"
+                >
+                    ♡ Favorit speichern
+                </button>
+
+            </div>
+
+            <div class="nutrition-card">
+
+                <label class="nutrition-label">
+                    Portionsgröße
+                </label>
+
+                <select id="portionSelect">
+
+                    <option value="">
+                        Individuelle Menge
+                    </option>
+
+                    ${portions.map(portion => `
+
+                        <option value="${portion.amount}">
+                            ${escapeHTML(portion.label)}
+                        </option>
+
+                    `).join("")}
+
+                </select>
+
+                <label class="nutrition-label">
+                    Menge in ${escapeHTML(food.unit)}
+                </label>
+
+                <input
+                    type="number"
+                    id="portionAmount"
+                    min="0.1"
+                    step="any"
+                    value="${Number(amount)}"
+                    inputmode="decimal"
+                >
+
+                <label class="nutrition-label">
+                    Mahlzeit
+                </label>
+
+                <select id="portionMeal">
+
+                    ${meals.map(meal => `
+
+                        <option
+                            value="${escapeHTML(meal)}"
+                            ${
+                                meal === selectedMeal
+                                ? "selected"
+                                : ""
+                            }
+                        >
+                            ${escapeHTML(meal)}
+                        </option>
+
+                    `).join("")}
+
+                </select>
+
+            </div>
+
+            <div
+                class="nutrition-card"
+                id="portionNutrition"
+            ></div>
+
+            <button
+                class="nutrition-primary"
+                id="saveNutritionEntry"
+            >
+
+                ${
+                    editingEntry
+
+                    ? "Änderungen speichern"
+
+                    : "+ Mahlzeit hinzufügen"
+                }
+
+            </button>
+
+        `;
+
+        document.getElementById("portionBack")
+            .onclick = () => {
+
+                if (editingEntry) {
+
+                    render().catch(showError);
+
+                } else {
+
+                    openSearch(selectedMeal)
+                        .catch(showError);
+
+                }
+
+            };
+
+        document.getElementById("portionSelect")
+            .onchange = event => {
+
+                if (event.target.value) {
+
+                    document.getElementById(
+                        "portionAmount"
+                    ).value = event.target.value;
+
+                    updatePortion();
+
+                }
+
+            };
+
+        document.getElementById("portionAmount")
+            .oninput = () => {
+
+                document.getElementById(
+                    "portionSelect"
+                ).value = "";
+
+                updatePortion();
+
+            };
+
+        document.getElementById("favoriteFood")
+            .onclick = () =>
+                favorite().catch(showError);
+
+        document.getElementById("saveNutritionEntry")
+            .onclick = () =>
+                saveEntry().catch(showError);
+
         updatePortion();
+
+        updateFavoriteButton(food).catch(console.error);
+
     }
 
     function updatePortion() {
 
-        const amount =
-            document.getElementById("foodAmount").value;
+        const amount = Number(
 
-        const container =
-            document.getElementById("portionNutrients");
+            document.getElementById(
+                "portionAmount"
+            ).value
 
-        try {
+        );
 
-            const nutrients =
-                GlowNutrition.calculatePortion(
-                    selectedFood,
-                    amount
-                );
+        const target = document.getElementById(
+            "portionNutrition"
+        );
 
-            container.innerHTML = Object.keys(labels)
-                .map(key => `
+        if (!Number.isFinite(amount) || amount <= 0) {
 
-                    <div class="nutrition-row">
+            target.textContent =
+                "Bitte gib eine gültige Menge ein.";
 
-                        <span>${labels[key]}</span>
-
-                        <strong>
-                            ${formatNumber(nutrients[key])}
-                            ${key === "calories" ? "kcal" : "g"}
-                        </strong>
-
-                    </div>
-
-                `).join("");
-
-        } catch {
-
-            container.textContent =
-                "Bitte eine gültige Menge eingeben.";
+            return;
 
         }
+
+        const nutrients =
+            GlowNutrition.calculatePortion(
+
+                selectedFood,
+
+                amount
+
+            );
+
+        target.innerHTML = `
+
+            <div class="nutrition-total-title">
+                Nährwerte deiner Portion
+            </div>
+
+            <div class="nutrition-calories">
+
+                ${format(nutrients.calories)} kcal
+
+            </div>
+
+            <div class="nutrition-macro-grid">
+
+                <div>
+                    <strong>${format(nutrients.protein)} g</strong>
+                    <span>Eiweiß</span>
+                </div>
+
+                <div>
+                    <strong>${format(nutrients.carbs)} g</strong>
+                    <span>Kohlenhydrate</span>
+                </div>
+
+                <div>
+                    <strong>${format(nutrients.fat)} g</strong>
+                    <span>Fett</span>
+                </div>
+
+                <div>
+                    <strong>${format(nutrients.fiber)} g</strong>
+                    <span>Ballaststoffe</span>
+                </div>
+
+            </div>
+
+        `;
+
     }
 
     async function saveEntry() {
 
-        const amount = Number(
-            document.getElementById("foodAmount").value
+        const button = document.getElementById(
+            "saveNutritionEntry"
         );
 
-        const meal =
-            document.getElementById("foodMeal").value;
+        const amount = Number(
+
+            document.getElementById(
+                "portionAmount"
+            ).value
+
+        );
+
+        const meal = document.getElementById(
+            "portionMeal"
+        ).value;
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+
+            alert("Bitte gib eine gültige Menge ein.");
+
+            return;
+
+        }
+
+        button.disabled = true;
 
         try {
 
             if (editingEntry) {
 
                 await GlowNutrition.updateEntry(
+
                     selectedDate,
-                    editingEntry,
-                    { amount, meal }
+
+                    editingEntry.id,
+
+                    {
+                        amount,
+                        meal
+                    }
+
                 );
 
             } else {
 
                 await GlowNutrition.addEntry({
+
                     date: selectedDate,
+
                     meal,
+
                     food: selectedFood,
+
                     amount
+
                 });
 
             }
 
             editingEntry = null;
 
-            await render();
             await refreshDashboard();
 
-        } catch (error) {
+            await render();
 
-            alert(error.message);
+        } finally {
+
+            button.disabled = false;
 
         }
+
     }
 
     async function editEntry(id) {
 
         const entries =
-            await GlowNutrition.getEntries(selectedDate);
+            await GlowNutrition.getEntries(
+                selectedDate
+            );
 
         const entry = entries.find(
             item => item.id === id
         );
 
-        if (!entry) return;
+        if (!entry) {
+            return;
+        }
 
-        editingEntry = id;
+        editingEntry = entry;
         selectedMeal = entry.meal;
 
-        openPortion(entry.food, entry.amount);
+        openPortion(
+            entry.food,
+            entry.amount
+        );
+
     }
 
     async function removeEntry(id) {
 
-        if (!confirm("Lebensmittel wirklich entfernen?")) {
+        if (!confirm("Lebensmittel entfernen?")) {
             return;
         }
 
-        await GlowNutrition.deleteEntry(selectedDate, id);
+        await GlowNutrition.deleteEntry(
+            selectedDate,
+            id
+        );
+
+        await refreshDashboard();
 
         await render();
-        await refreshDashboard();
+
+    }
+
+    async function updateFavoriteButton(food) {
+
+        const favorites =
+            await GlowNutrition.getFavorites();
+
+        const button = document.getElementById(
+            "favoriteFood"
+        );
+
+        if (!button || selectedFood?.id !== food.id) {
+            return;
+        }
+
+        const exists = favorites.some(
+            item => item.id === food.id
+        );
+
+        button.textContent = exists
+
+            ? "♥ Als Favorit gespeichert"
+
+            : "♡ Favorit speichern";
+
     }
 
     async function favorite() {
 
-        const added =
-            await GlowNutrition.toggleFavorite(selectedFood);
-
-        alert(
-            added
-                ? "Als Favorit gespeichert."
-                : "Aus Favoriten entfernt."
+        await GlowNutrition.toggleFavorite(
+            selectedFood
         );
+
+        await updateFavoriteButton(
+            selectedFood
+        );
+
     }
 
     function openCustomFood() {
 
-        const container =
-            document.getElementById("nutritionContent");
+        searchRequest++;
 
-        container.innerHTML = `
+        container().innerHTML = `
 
-            <button class="nutrition-back"
-                onclick="GlowNutritionUI.openSearch('${selectedMeal}')">
+            <button
+                class="nutrition-back"
+                id="customFoodBack"
+            >
                 ‹ Zurück
             </button>
 
-            <div class="nutrition-card">
+            <h2>Eigenes Lebensmittel</h2>
 
-                <h2>Eigenes Lebensmittel</h2>
+            <form id="customFoodForm">
 
-                <label>Produktname</label>
-                <input id="customName">
+                <div class="nutrition-card">
 
-                <label>Marke (optional)</label>
-                <input id="customBrand">
+                    <label class="nutrition-label">
+                        Produktname
+                    </label>
 
-                <label>Einheit</label>
+                    <input
+                        id="customName"
+                        type="text"
+                        required
+                    >
 
-                <select id="customUnit">
-                    <option value="g">Gramm</option>
-                    <option value="ml">Milliliter</option>
-                </select>
+                    <label class="nutrition-label">
+                        Marke
+                    </label>
 
-                <h3>Nährwerte pro 100 g / ml</h3>
+                    <input
+                        id="customBrand"
+                        type="text"
+                    >
 
-                ${Object.keys(labels).map(key => `
+                    <label class="nutrition-label">
+                        Einheit
+                    </label>
 
-                    <label>${labels[key]}</label>
+                    <select id="customUnit">
 
-                    <input id="custom-${key}"
+                        <option value="g">
+                            Gramm
+                        </option>
+
+                        <option value="ml">
+                            Milliliter
+                        </option>
+
+                    </select>
+
+                    <label class="nutrition-label">
+                        Packungsgröße (optional)
+                    </label>
+
+                    <input
+                        id="customQuantity"
+                        placeholder="z. B. 500 g"
+                    >
+
+                    <label class="nutrition-label">
+                        Menge je Portion (optional)
+                    </label>
+
+                    <input
+                        id="customServing"
+                        type="number"
+                        min="0.1"
+                        step="any"
+                    >
+
+                </div>
+
+                <div class="nutrition-card">
+
+                    <h3>Nährwerte pro 100 g oder ml</h3>
+
+                    <label class="nutrition-label">
+                        Kalorien (kcal)
+                    </label>
+
+                    <input
+                        id="customCalories"
                         type="number"
                         min="0"
-                        step="0.1">
+                        step="any"
+                        required
+                    >
 
-                `).join("")}
+                    <label class="nutrition-label">
+                        Eiweiß (g)
+                    </label>
 
-                <button class="nutrition-primary"
-                    onclick="GlowNutritionUI.saveCustomFood()">
+                    <input
+                        id="customProtein"
+                        type="number"
+                        min="0"
+                        step="any"
+                    >
+
+                    <label class="nutrition-label">
+                        Kohlenhydrate (g)
+                    </label>
+
+                    <input
+                        id="customCarbs"
+                        type="number"
+                        min="0"
+                        step="any"
+                    >
+
+                    <label class="nutrition-label">
+                        Fett (g)
+                    </label>
+
+                    <input
+                        id="customFat"
+                        type="number"
+                        min="0"
+                        step="any"
+                    >
+
+                    <label class="nutrition-label">
+                        Ballaststoffe (g)
+                    </label>
+
+                    <input
+                        id="customFiber"
+                        type="number"
+                        min="0"
+                        step="any"
+                    >
+
+                </div>
+
+                <button
+                    class="nutrition-primary"
+                    type="submit"
+                >
                     Lebensmittel speichern
                 </button>
 
-            </div>
+            </form>
 
         `;
+
+        document.getElementById("customFoodBack")
+            .onclick = () =>
+                openSearch(selectedMeal)
+                    .catch(showError);
+
+        document.getElementById("customFoodForm")
+            .onsubmit = event => {
+
+                event.preventDefault();
+
+                saveCustomFood().catch(showError);
+
+            };
+
     }
 
     async function saveCustomFood() {
 
-        const nutrients = {};
+        function value(id) {
 
-        Object.keys(labels).forEach(key => {
-
-            nutrients[key] =
-                document.getElementById(
-                    "custom-" + key
-                ).value;
-
-        });
-
-        try {
-
-            const food =
-                await GlowNutrition.saveCustomFood({
-
-                    name:
-                        document.getElementById("customName").value,
-
-                    brand:
-                        document.getElementById("customBrand").value,
-
-                    unit:
-                        document.getElementById("customUnit").value,
-
-                    nutrients
-
-                });
-
-            editingEntry = null;
-
-            openPortion(food);
-
-        } catch (error) {
-
-            alert(error.message);
+            return document.getElementById(id).value;
 
         }
-    }
 
-    async function refreshDashboard() {
+        const food = await GlowNutrition.saveCustomFood({
 
-        const daily =
-            await GlowNutrition.getDailyTotals();
+            name: value("customName"),
 
-        Object.keys(labels).forEach(key => {
+            brand: value("customBrand"),
 
-            const element =
-                document.getElementById(key + "Consumed");
+            unit: value("customUnit"),
 
-            if (element) {
+            quantity: value("customQuantity"),
 
-                element.textContent =
-                    formatNumber(daily.totals[key]);
+            servingQuantity: value("customServing"),
+
+            nutrients: {
+
+                calories: value("customCalories"),
+
+                protein: value("customProtein"),
+
+                carbs: value("customCarbs"),
+
+                fat: value("customFat"),
+
+                fiber: value("customFiber")
 
             }
 
         });
+
+        openPortion(food);
+
+    }
+
+    async function refreshDashboard() {
+
+        if (
+            typeof refreshNutritionDashboard === "function"
+        ) {
+
+            await refreshNutritionDashboard();
+
+            return;
+
+        }
+
+        const data =
+            await GlowNutrition.getDailyTotals(
+                GlowNutrition.today()
+            );
+
+        const totals = data.totals;
+
+        const fields = {
+
+            caloriesConsumed: totals.calories,
+
+            proteinConsumed: totals.protein,
+
+            carbsConsumed: totals.carbs,
+
+            fatConsumed: totals.fat,
+
+            fiberConsumed: totals.fiber
+
+        };
+
+        Object.entries(fields).forEach(
+            ([id, value]) => {
+
+                const element =
+                    document.getElementById(id);
+
+                if (element) {
+
+                    element.textContent =
+                        format(value);
+
+                }
+
+            }
+        );
+
     }
 
     return {
+
         render,
-        changeDate,
-        setDate,
+
         openSearch,
+
         search,
+
         searchBarcode,
-        showFavorites,
-        showCustomFoods,
+
+        openPortion,
+
         updatePortion,
+
         saveEntry,
+
         editEntry,
+
         removeEntry,
+
         favorite,
+
         openCustomFood,
+
         saveCustomFood,
+
         refreshDashboard
+
     };
 
 })();
