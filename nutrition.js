@@ -9,6 +9,7 @@ const GlowNutrition = (() => {
     ];
 
     function today() {
+
         const date = new Date();
 
         return [
@@ -23,6 +24,7 @@ const GlowNutrition = (() => {
     }
 
     function numberOrNull(value) {
+
         if (value === null || value === undefined || value === "") {
             return null;
         }
@@ -41,6 +43,7 @@ const GlowNutrition = (() => {
         return {
             id: "off-" + product.code,
             barcode: product.code || "",
+
             name: product.product_name_de ||
                   product.product_name ||
                   "Unbekanntes Produkt",
@@ -63,34 +66,38 @@ const GlowNutrition = (() => {
 
     async function searchFoods(query) {
 
-        if (query.trim().length < 3) {
+        query = query.trim();
+
+        if (query.length < 3) {
             return [];
         }
 
         const params = new URLSearchParams({
-            search_terms: query.trim(),
+            search_terms: query,
             search_simple: "1",
             action: "process",
             json: "1",
-            page_size: "20",
-            fields: [
-                "code",
-                "product_name",
-                "product_name_de",
-                "brands",
-                "nutriments",
-                "image_front_small_url"
-            ].join(",")
+            page_size: "15",
+            fields: "code,product_name,product_name_de,brands,nutriments,image_front_small_url"
         });
 
         const response = await fetch(
-            "https://world.openfoodfacts.org/cgi/search.pl?" +
+            "https://de.openfoodfacts.org/cgi/search.pl?" +
             params.toString()
         );
 
         if (!response.ok) {
+
+            if (response.status === 429) {
+
+                throw new Error(
+                    "Zu viele Suchanfragen. Bitte warte einen Moment."
+                );
+            }
+
             throw new Error(
-                "Die Lebensmittelsuche ist momentan nicht verfügbar."
+                "Lebensmittelsuche fehlgeschlagen. Fehlercode: " +
+                response.status
             );
         }
 
@@ -117,7 +124,9 @@ const GlowNutrition = (() => {
         );
 
         if (!response.ok) {
-            throw new Error("Produkt konnte nicht geladen werden.");
+            throw new Error(
+                "Produkt konnte nicht geladen werden."
+            );
         }
 
         const data = await response.json();
@@ -134,7 +143,10 @@ const GlowNutrition = (() => {
         amount = Number(amount);
 
         if (!Number.isFinite(amount) || amount <= 0) {
-            throw new Error("Bitte gib eine gültige Menge ein.");
+
+            throw new Error(
+                "Bitte gib eine gültige Menge ein."
+            );
         }
 
         const result = {};
@@ -198,7 +210,10 @@ const GlowNutrition = (() => {
         );
 
         if (index === -1) {
-            throw new Error("Eintrag nicht gefunden.");
+
+            throw new Error(
+                "Eintrag nicht gefunden."
+            );
         }
 
         const entry = entries[index];
@@ -243,7 +258,10 @@ const GlowNutrition = (() => {
         );
 
         if (!entry) {
-            throw new Error("Eintrag nicht gefunden.");
+
+            throw new Error(
+                "Eintrag nicht gefunden."
+            );
         }
 
         return await addEntry({
@@ -262,6 +280,7 @@ const GlowNutrition = (() => {
         const incomplete = {};
 
         for (const key of nutrientKeys) {
+
             totals[key] = 0;
             incomplete[key] = false;
         }
@@ -275,14 +294,19 @@ const GlowNutrition = (() => {
                 );
 
                 if (value === null) {
+
                     incomplete[key] = true;
+
                 } else {
+
                     totals[key] += value;
+
                 }
             }
         }
 
         for (const key of nutrientKeys) {
+
             totals[key] =
                 Math.round(totals[key] * 10) / 10;
         }
@@ -295,30 +319,42 @@ const GlowNutrition = (() => {
     }
 
     async function getCustomFoods() {
-        return await GlowDB.load("customFoods", []);
+
+        return await GlowDB.load(
+            "customFoods",
+            []
+        );
     }
 
     async function saveCustomFood(food) {
 
         if (!food.name || !food.name.trim()) {
-            throw new Error("Bitte gib einen Produktnamen ein.");
+
+            throw new Error(
+                "Bitte gib einen Produktnamen ein."
+            );
         }
 
         const nutrients = {};
 
         for (const key of nutrientKeys) {
+
             nutrients[key] = numberOrNull(
                 food.nutrients[key]
             );
         }
 
         if (nutrients.calories === null) {
-            throw new Error("Bitte gib die Kalorien pro 100 g oder ml an.");
+
+            throw new Error(
+                "Bitte gib die Kalorien pro 100 g oder ml an."
+            );
         }
 
         const foods = await getCustomFoods();
 
         const newFood = {
+
             id: food.id || createId(),
             name: food.name.trim(),
             brand: food.brand || "",
@@ -332,18 +368,29 @@ const GlowNutrition = (() => {
         );
 
         if (index >= 0) {
+
             foods[index] = newFood;
+
         } else {
+
             foods.push(newFood);
+
         }
 
-        await GlowDB.save("customFoods", foods);
+        await GlowDB.save(
+            "customFoods",
+            foods
+        );
 
         return newFood;
     }
 
     async function getFavorites() {
-        return await GlowDB.load("favoriteFoods", []);
+
+        return await GlowDB.load(
+            "favoriteFoods",
+            []
+        );
     }
 
     async function toggleFavorite(food) {
@@ -355,11 +402,15 @@ const GlowNutrition = (() => {
         );
 
         if (exists) {
+
             favorites = favorites.filter(
                 item => item.id !== food.id
             );
+
         } else {
+
             favorites.push(food);
+
         }
 
         await GlowDB.save(
