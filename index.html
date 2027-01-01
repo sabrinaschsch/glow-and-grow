@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#FAF5EF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Glow & Grow</title>
+
+    <style>
+        :root {
+            --cream: #FAF5EF;
+            --rose: #B78386;
+            --pink: #F1DFDA;
+            --sage: #929D80;
+            --text: #493D39;
+            --white: #FFFDFC;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--cream);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .app {
+            max-width: 500px;
+            margin: auto;
+            padding: 22px 18px 110px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .logo {
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-size: 38px;
+            font-weight: normal;
+            margin: 0;
+        }
+
+        .subtitle {
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: 23px;
+            margin-bottom: 5px;
+        }
+
+        h3 {
+            font-size: 16px;
+            margin-top: 0;
+        }
+
+        .muted {
+            color: #806F68;
+            font-size: 13px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 22px;
+            padding: 20px;
+            margin: 16px 0;
+            box-shadow: 0 4px 18px #493D3908;
+        }
+
+        .nutrition {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .circle {
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0;
+            border: 9px solid var(--pink);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .circle strong {
+            font-size: 25px;
+        }
+
+        .macros {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .macro {
+            margin-bottom: 12px;
+            font-size: 12px;
+        }
+
+        .bar {
+            height: 6px;
+            border-radius: 10px;
+            background: var(--pink);
+            margin-top: 5px;
+        }
+
+        .sage {
+            background: #E1E6D8;
+        }
+
+        .tip {
+            background: var(--pink);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .grid .card {
+            margin: 0;
+        }
+
+        nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 500px;
+            background: var(--white);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 4px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom));
+            border-top: 1px solid var(--pink);
+        }
+
+        nav button {
+            border: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 10px;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        nav span {
+            display: block;
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        nav button.active {
+            color: var(--rose);
+            font-weight: bold;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <header>
+        <h1 class="logo">Glow & Grow ♡</h1>
+        <p class="subtitle">
+            Your personal wellness companion
+        </p>
+    </header>
+
+    <section id="home" class="page active">
+
+        <h2>Hey, schön, dass du da bist! ♡</h2>
+        <p class="muted" id="today"></p>
+
+        <div class="card">
+            <h3>Deine Ernährung heute</h3>
+
+            <div class="nutrition">
+                <div class="circle">
+                    <strong>0</strong>
+                    <small>kcal</small>
+                </div>
+
+                <div class="macros">
+                    <div class="macro">
+                        Eiweiß · 0 g
+                        <div class="bar"></div>
+                    </div>
+
+                    <div class="macro">
+                        Kohlenhydrate · 0 g
+                        <div class="bar"></div>
+                    </div>
+
+                    <div class="macro">
+                        Fett · 0 g
+                        <div class="bar"></div>
+                    </div>
+
+                    <div class="macro">
+                        Ballaststoffe · 0 g
+                        <div class="bar sage"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card tip">
+            <h3>🌷 Dein Tagesimpuls</h3>
+            <p>Kleine Schritte führen zu großen Veränderungen.</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>Training</h3>
+                <p>Noch kein Training erfasst</p>
+            </div>
+
+            <div class="card">
+                <h3>Schritte</h3>
+                <p>Keine Daten</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Supplemente & Gewohnheiten</h3>
+            <p class="muted">Deine persönlichen Routinen</p>
+        </div>
+
+    </section>
+
+    <section id="nutrition" class="page">
+        <h2>Ernährung</h2>
+        <div class="card">
+            Dein Ernährungstagebuch entsteht hier.
+        </div>
+    </section>
+
+    <section id="training" class="page">
+        <h2>Training</h2>
+        <div class="card">
+            Deine Trainingspläne und Kurse.
+        </div>
+    </section>
+
+    <section id="progress" class="page">
+        <h2>Fortschritt</h2>
+        <div class="card">
+            Deine persönliche Entwicklung.
+        </div>
+    </section>
+
+    <section id="more" class="page">
+        <h2>Mehr</h2>
+
+        <div class="card">Mein Kochbuch</div>
+        <div class="card">Wochenplanung</div>
+        <div class="card">Einkaufsliste</div>
+        <div class="card">Supplemente</div>
+        <div class="card">Mein Profil</div>
+        <div class="card">Einstellungen</div>
+    </section>
+
+</div>
+
+<nav>
+    <button class="active" onclick="showPage('home', this)">
+        <span>⌂</span>Heute
+    </button>
+
+    <button onclick="showPage('nutrition', this)">
+        <span>♧</span>Ernährung
+    </button>
+
+    <button onclick="showPage('training', this)">
+        <span>⚡</span>Training
+    </button>
+
+    <button onclick="showPage('progress', this)">
+        <span>↗</span>Fortschritt
+    </button>
+
+    <button onclick="showPage('more', this)">
+        <span>···</span>Mehr
+    </button>
+</nav>
+
+<script>
+    document.getElementById("today").textContent =
+        new Date().toLocaleDateString("de-DE", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+    function showPage(id, button) {
+        document.querySelectorAll(".page").forEach(page => {
+            page.classList.remove("active");
+        });
+
+        document.querySelectorAll("nav button").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        document.getElementById(id).classList.add("active");
+        button.classList.add("active");
+
+        window.scrollTo(0, 0);
+    }
+</script>
+
+</body>
+</html>
