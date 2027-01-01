@@ -1,18 +1,36 @@
-const CACHE_NAME = "glow-and-grow-v06";
+const CACHE_NAME = "glow-and-grow-v10";
 const CACHE_PREFIX = "glow-and-grow-";
 
 const APP_FILES = [
     "./",
     "./index.html",
-    "./database.js?v=05",
-    "./app.js?v=05",
-    "./nutrition.js?v=04",
-    "./nutrition-ui.js?v=04",
-    "./nutrition.css?v=04",
-    "./recipes.js?v=06",
-    "./recipes-ui.js?v=06",
-    "./recipes.css?v=06",
-    "./update.js?v=06"
+    "./nutrition.css?v=10",
+    "./recipes.css?v=10",
+    "./planner.css?v=10",
+    "./training.css?v=10",
+    "./progress.css?v=10",
+    "./routines.css?v=10",
+    "./dashboard.css?v=10",
+    "./database.js?v=10",
+    "./app.js?v=10",
+    "./nutrition.js?v=10",
+    "./nutrition-ui.js?v=10",
+    "./recipes.js?v=10",
+    "./recipes-ui.js?v=10",
+    "./wellness.js?v=10",
+    "./recommendations.js?v=10",
+    "./mealplan.js?v=10",
+    "./shopping.js?v=10",
+    "./planner-ui.js?v=10",
+    "./training.js?v=10",
+    "./training-ui.js?v=10",
+    "./progress.js?v=10",
+    "./progress-ui.js?v=10",
+    "./routines.js?v=10",
+    "./routines-ui.js?v=10",
+    "./dashboard.js?v=10",
+    "./dashboard-ui.js?v=10",
+    "./update.js?v=10"
 ];
 
 self.addEventListener("install", event => {
@@ -115,6 +133,7 @@ async function networkFirst(request) {
 
         });
 
+        if (!response.ok) throw new Error('HTTP '+response.status);
         if (response.ok) {
 
             const url = new URL(request.url);

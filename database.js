@@ -412,7 +412,7 @@ const GlowDB = (() => {
         const arrayKeys = [
             "customFoods",
             "favoriteFoods",
-            "recentFoods"
+            "recentFoods", "recipes", "trainingSessions", "bodyMeasurements", "wellnessRoutines"
         ];
 
         for (const key of keys) {
@@ -433,6 +433,7 @@ const GlowDB = (() => {
 
             }
 
+            if (["mealPlans","shoppingLists","wellnessRoutineLog"].includes(key) && (!value || typeof value !== "object" || Array.isArray(value))) throw new Error("Ungültiges Datenformat: "+key);
             if (
                 key === "profile" &&
                 value !== null &&

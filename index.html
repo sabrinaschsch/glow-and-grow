@@ -378,8 +378,13 @@ textarea {
 }
 </style>
 
-<link rel="stylesheet" href="nutrition.css?v=04">
-<link rel="stylesheet" href="recipes.css?v=06">
+<link rel="stylesheet" href="nutrition.css?v=10">
+<link rel="stylesheet" href="recipes.css?v=10">
+<link rel="stylesheet" href="planner.css?v=10">
+<link rel="stylesheet" href="training.css?v=10">
+<link rel="stylesheet" href="progress.css?v=10">
+<link rel="stylesheet" href="routines.css?v=10">
+<link rel="stylesheet" href="dashboard.css?v=10">
 </head>
 
 <body>
@@ -484,28 +489,7 @@ textarea {
     * Einige Nährwertangaben fehlen.
 </p>
 
-<div class="card tip">
-    <h3>🌷 Dein Tagesimpuls</h3>
-    <p>Kleine Schritte führen zu großen Veränderungen.</p>
-</div>
-
-<div class="grid">
-    <div class="card">
-        <h3>Training</h3>
-        <p class="muted">Noch kein Training erfasst</p>
-    </div>
-
-    <div class="card">
-        <h3>Schritte</h3>
-        <p class="muted">Keine Daten</p>
-    </div>
-</div>
-
-<div class="card">
-    <h3>Supplemente & Gewohnheiten</h3>
-    <p class="muted">Deine persönlichen Routinen</p>
-</div>
-
+<div id="dashboardExtras"></div>
 <button class="primary" onclick="openProfile()">
     Mein Profil & meine Ziele
 </button>
@@ -562,16 +546,16 @@ textarea {
         onclick="showPage('recipesPage')">
     ♡ Mein Kochbuch
 </button>
-    <div class="card">Wochenplanung · demnächst</div>
-    <div class="card">Einkaufsliste · demnächst</div>
-    <div class="card">Supplemente · demnächst</div>
+    <button class="card menu-item" onclick="showPage('mealPlanPage')">Wochenplanung</button>
+    <button class="card menu-item" onclick="showPage('shoppingPage')">Einkaufsliste</button>
+    <button class="card menu-item" onclick="showPage('routinesPage')">Supplemente</button>
 
     <button class="card menu-item" onclick="showPage('settings')">
         ⚙ Einstellungen & Datensicherung
     </button>
 
     <p class="muted version-info">
-        Glow & Grow · Version 0.6
+        Glow & Grow · Version 1.0
     </p>
 
 </section>
@@ -579,6 +563,9 @@ textarea {
 
 <section id="recipesPage" class="page">
 </section>
+<section id="mealPlanPage" class="page"></section>
+<section id="shoppingPage" class="page"></section>
+<section id="routinesPage" class="page"></section>
 <!-- PROFIL -->
 
 <section id="profilePage" class="page">
@@ -764,8 +751,7 @@ Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle med
     <p class="muted">
         Sichere deine persönlichen Daten, dein Profil,
         deine Ernährungsziele, dein Ernährungstagebuch,
-        deine Favoriten und deine eigenen Lebensmittel
-        in einer gemeinsamen Datei.
+        deine Favoriten, Rezepte, Wochenpläne, Einkaufslisten, Trainings, Körpermaße und Routinen in einer gemeinsamen Datei.
     </p>
 
     <div class="backup-info">
@@ -877,7 +863,7 @@ Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle med
         <small>Aktuell installierte Version</small>
 
         <strong id="currentAppVersion">
-            0.6
+            1.0
         </strong>
 
     </div>
@@ -928,7 +914,7 @@ Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle med
 </div>
 
 <p class="muted version-info">
-    Glow & Grow · Version 0.6
+    Glow & Grow · Version 1.0
     <br>
     Made for your personal wellness journey ♡
 </p>
@@ -968,13 +954,26 @@ onclick="showPage('more')">
 
 </nav>
 
-<script src="database.js?v=05"></script>
-<script src="app.js?v=05"></script>
-<script src="nutrition.js?v=04"></script>
-<script src="nutrition-ui.js?v=04"></script>
- <script src="recipes.js?v=06"></script>
-<script src="recipes-ui.js?v=06"></script>
-<script src="update.js?v=06"></script>
+<script src="database.js?v=10"></script>
+<script src="app.js?v=10"></script>
+<script src="nutrition.js?v=10"></script>
+<script src="nutrition-ui.js?v=10"></script>
+ <script src="recipes.js?v=10"></script>
+<script src="recipes-ui.js?v=10"></script>
+<script src="wellness.js?v=10"></script>
+<script src="recommendations.js?v=10"></script>
+<script src="mealplan.js?v=10"></script>
+<script src="shopping.js?v=10"></script>
+<script src="planner-ui.js?v=10"></script>
+<script src="training.js?v=10"></script>
+<script src="training-ui.js?v=10"></script>
+<script src="progress.js?v=10"></script>
+<script src="progress-ui.js?v=10"></script>
+<script src="routines.js?v=10"></script>
+<script src="routines-ui.js?v=10"></script>
+<script src="dashboard.js?v=10"></script>
+<script src="dashboard-ui.js?v=10"></script>
+<script src="update.js?v=10"></script>
 
 <script>
 
@@ -1040,7 +1039,7 @@ const profileFields = [
     "portions"
 ];
 
-function showPage(id) {
+async function showPage(id) {
 
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
@@ -1053,7 +1052,7 @@ function showPage(id) {
     document.getElementById(id).classList.add("active");
 
     const navPage =
-        ["profilePage", "settings", "recipesPage"].includes(id)
+        ["profilePage", "settings", "recipesPage", "mealPlanPage", "shoppingPage", "routinesPage"].includes(id)
         ? "more"
         : id;
 
@@ -1068,7 +1067,7 @@ function showPage(id) {
     window.scrollTo(0, 0);
 if (id === "recipesPage") {
 
-    GlowRecipesUI.render().catch(error => {
+    await GlowRecipesUI.render().catch(error => {
 
         document.getElementById("recipesPage").textContent =
             "Das Kochbuch konnte nicht geladen werden: " +
@@ -1077,6 +1076,8 @@ if (id === "recipesPage") {
     });
 
 }
+    const renderers = {training:()=>GlowTrainingUI.render(),progress:()=>GlowProgressUI.render(),mealPlanPage:()=>GlowPlannerUI.render(),shoppingPage:()=>GlowPlannerUI.renderShopping(),routinesPage:()=>GlowRoutinesUI.render(GlowWellness.dateKey()),home:()=>GlowDashboardUI.render()};
+    if (renderers[id]) await renderers[id]().catch(error=>{console.error(error); alert("Seite konnte nicht geladen werden: "+error.message);});
     if (id === "nutrition") {
         GlowNutritionUI.render().catch(showNutritionError);
     }
@@ -1335,7 +1336,7 @@ async function refreshNutritionDashboard() {
 
 document.addEventListener(
     "DOMContentLoaded",
-    () => refreshNutritionDashboard().catch(console.error)
+    () => { refreshNutritionDashboard().catch(console.error); if(document.getElementById("home").classList.contains("active")) GlowDashboardUI.render().catch(console.error); }
 );
 
 window.addEventListener(

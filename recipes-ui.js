@@ -805,7 +805,7 @@ const GlowRecipesUI = (() => {
 
         [...favorites, ...custom, ...recent].forEach(food => {
 
-            unique.set(food.id, food);
+            if(food.nutritionBasis !== 1) unique.set(food.id, food);
 
         });
 
@@ -878,7 +878,7 @@ const GlowRecipesUI = (() => {
 
         let food = ingredientResults[index];
 
-        if (!food) return;
+        if (!food || food.nutritionBasis === 1) return;
 
         try {
 
@@ -1262,7 +1262,7 @@ const GlowRecipesUI = (() => {
 
                     <option>Abendessen</option>
 
-                    <option>Snack</option>
+                    <option>Snacks</option>
 
                 </select>
 
@@ -1315,7 +1315,7 @@ const GlowRecipesUI = (() => {
                 activeRecipe
             );
 
-            const amount = food.servingQuantity * servings;
+            const amount = servings;
 
             await GlowNutrition.addEntry({
     date,
