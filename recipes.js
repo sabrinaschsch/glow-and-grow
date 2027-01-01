@@ -99,7 +99,7 @@ const GlowRecipes = (() => {
 
             perServing[key] =
                 Math.round(
-                    totals[key] / Math.max(1, servings) * 100
+                    totals[key] / (Number(servings) > 0 ? Number(servings) : 1) * 100
                 ) / 100;
 
         });
@@ -182,6 +182,8 @@ const GlowRecipes = (() => {
                 : [],
 
             favorite: existing?.favorite || false,
+
+            nutritionEstimated: Boolean(data.nutritionEstimated || existing?.nutritionEstimated),
 
             nutrition: calculateNutrition(
                 ingredients,
@@ -371,7 +373,7 @@ const GlowRecipes = (() => {
  const nutrition=calculateNutrition(recipe.ingredients,recipe.servings);
  const nutrients={};
  nutrientKeys.forEach(key=>{nutrients[key]=nutrition.incomplete.includes(key)?null:nutrition.perServing[key];});
- return {id:"recipe-"+recipe.id,name:recipe.name,brand:"Mein Kochbuch",source:"Glow & Grow",unit:"Portion",nutritionBasis:1,nutrients,servingQuantity:1,servingSize:"1 Portion"};
+ return {id:"recipe-"+recipe.id,name:recipe.name,brand:"Mein Kochbuch",source:recipe.nutritionEstimated?"Glow & Grow (Schätzwerte)":"Glow & Grow",unit:"Portion",nutritionBasis:1,nutrients,servingQuantity:1,servingSize:"1 Portion"};
  }
  async function addRecipe({date,meal,recipe,portions,planMealId=null}) {
  return GlowNutrition.addEntry({date,meal:meal==="Snack"?"Snacks":meal,food:createFoodFromRecipe(recipe),amount:portions,planMealId});

@@ -93,105 +93,13 @@ const GlowDashboardUI = (() => {
 
                     onclick="GlowDashboardUI.showRecommendations().catch(alert)">
 
-                    Passende Rezepte entdecken ›
+                    Rezepte entdecken ›
 
                 </button>
 
                 <div id="dashboardRecommendations"></div>
 
             </div>
-
-            <div class="dashboard-section-heading">
-
-                <h3>Heute auf deinem Speiseplan</h3>
-
-                <button
-
-                    onclick="showPage('mealPlanPage')">
-
-                    Wochenplan ›
-
-                </button>
-
-            </div>
-
-            ${data.plannedMeals.length
-
-                ? data.plannedMeals.map(meal => `
-
-                    <div class="dashboard-card">
-
-                        <small class="dashboard-meal-label">
-
-                            ${esc(meal.meal)}
-
-                        </small>
-
-                        <h3>${esc(meal.recipeName)}</h3>
-
-                        ${meal.recipeId ? `
-
-                            <p class="muted">
-
-                                ${format(meal.portions)} Portion(en)
-
-                                ·
-
-                                ${format(meal.nutrition?.calories)} kcal
-
-                            </p>
-
-                        ` : ""}
-
-                        ${meal.tracked
-
-                            ? `<span class="dashboard-done">
-
-                                ✓ Bereits erfasst
-
-                               </span>`
-
-                            : `<button
-
-                                class="dashboard-link"
-
-                                data-plan-meal="${esc(meal.id)}">
-
-                                ${meal.recipeId
-
-                                    ? "+ Tracken"
-
-                                    : "Rezept auswählen ›"}
-
-                               </button>`
-
-                        }
-
-                    </div>
-
-                `).join("")
-
-                : `<div class="dashboard-card">
-
-                    <p class="muted">
-
-                        Für heute sind noch keine Mahlzeiten geplant.
-
-                    </p>
-
-                    <button
-
-                        class="dashboard-link"
-
-                        onclick="showPage('mealPlanPage')">
-
-                        Mahlzeiten planen ›
-
-                    </button>
-
-                   </div>`
-
-            }
 
             <div class="dashboard-grid">
 
@@ -208,7 +116,7 @@ const GlowDashboardUI = (() => {
                     <strong>
 
                         ${last
-                            ? esc(last.type)
+                            ? esc(last.planName || last.type)
                             : "Noch offen"}
 
                     </strong>
@@ -413,34 +321,6 @@ const GlowDashboardUI = (() => {
 
         });
 
-        target.querySelectorAll(
-            "[data-plan-meal]"
-        ).forEach(button => {
-
-            button.onclick = async () => {
-
-                button.disabled = true;
-
-                try {
-
-                    await trackPlannedMeal(
-                        button.dataset.planMeal
-                    );
-
-                } catch (error) {
-
-                    alert(error.message);
-
-                } finally {
-
-                    button.disabled = false;
-
-                }
-
-            };
-
-        });
-
     }
 
     async function showRecommendations() {
@@ -463,9 +343,7 @@ const GlowDashboardUI = (() => {
 
                 <p class="muted">
 
-                    Aktuell wurden keine passenden Rezepte
-
-                    in deinem Kochbuch gefunden.
+                    In deinem Kochbuch wurden noch keine passenden Rezepte gefunden.
 
                 </p>
 
@@ -499,7 +377,7 @@ const GlowDashboardUI = (() => {
 
                     <p class="muted">
 
-                        ${format(item.portions)} Portion(en)
+                        Pro Portion
 
                         ·
 
@@ -556,82 +434,6 @@ const GlowDashboardUI = (() => {
             };
 
         });
-
-    }
-
-    async function trackPlannedMeal(id) {
-
-        const date = GlowWellness.dateKey();
-
-        const plan = await GlowMealPlan.getPlan(date);
-
-        const meal = (plan.days[date] || [])
-            .find(item => item.id === id);
-
-        if (!meal || meal.tracked) return;
-
-        if (!meal.recipeSnapshot) {
-
-            showPage("mealPlanPage");
-
-            return;
-
-        }
-
-        if (
-            typeof GlowRecipeTracking === "undefined"
-        ) {
-
-            alert(
-                "Die Tagebuchverknüpfung wird bei der finalen Integration aktiviert."
-            );
-
-            return;
-
-        }
-
-        if (!confirm(
-
-            meal.recipeName +
-
-            " mit " +
-
-            meal.portions +
-
-            " Portion(en) erfassen?"
-
-        )) return;
-
-        const entry =
-            await GlowRecipeTracking.addRecipe({
-
-                date,
-
-                meal: meal.meal,
-
-                recipe: meal.recipeSnapshot,
-
-                portions: meal.portions,
-
-                planMealId: meal.id
-
-            });
-
-        meal.tracked = true;
-
-        meal.diaryEntryId = entry.id;
-
-        await GlowMealPlan.savePlan(plan);
-
-        if (
-            typeof refreshNutritionDashboard === "function"
-        ) {
-
-            await refreshNutritionDashboard();
-
-        }
-
-        await render();
 
     }
 

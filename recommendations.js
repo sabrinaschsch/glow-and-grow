@@ -323,41 +323,20 @@ const GlowRecommendations = (() => {
     }
 
     async function recommendForToday(meal = null) {
-
-        const status =
-            await GlowWellness.getNutritionStatus();
-
-        if (!status.targets) {
-            return [];
-        }
-
-        const budget = {};
-
-        for (const key of keys) {
-
-            budget[key] = status.incomplete[key]
-                ? null
-                : status.remaining[key];
-
-        }
-
-        if (
-            budget.calories === null ||
-            budget.calories <= 0
-        ) {
-            return [];
-        }
-
-        return await recommend({
-
-            meal,
-
-            budget,
-
-            limit: 10
-
-        });
-
+        const profile = await GlowWellness.getProfile();
+        const recipes = await GlowRecipes.getRecipes();
+        return recipes.filter(recipe => matchesMeal(recipe, meal) && matchesDiet(recipe, profile))
+            .map(recipe => {
+                const preferences = GlowWellness.checkRecipePreferences(recipe, profile);
+                if (!preferences.suitable) return null;
+                const reasons = [];
+                let score = preferences.favoriteMatches.length * 3;
+                if (recipe.favorite) { score += 5; reasons.push("Dein Lieblingsrezept"); }
+                if (preferences.favoriteMatches.length) reasons.push("Enthält Lebensmittel, die du gerne magst");
+                if (recipe.cookingTime > 0 && recipe.cookingTime <= 20) {score += 3; reasons.push("Schnell zubereitet");}
+                if (recipe.nutritionEstimated) reasons.push("Nährwerte geschätzt");
+                return {recipe, portions: 1, nutrition: getNutrition(recipe, 1), score, reasons};
+            }).filter(Boolean).sort((a,b) => b.score-a.score).slice(0,10);
     }
 
     return {

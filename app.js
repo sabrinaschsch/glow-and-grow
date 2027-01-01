@@ -69,8 +69,85 @@ function calculateTargets(data) {
     };
 }
 
+// Täglich wechselnde Motivation, unabhängig vom Profil und offline verfügbar.
+const dailyMotivation = [
+    "Heute ist eine neue Gelegenheit.",
+    "Du musst nicht perfekt sein, um weiterzukommen.",
+    "Kleine Schritte machen einen großen Unterschied.",
+    "Du darfst stolz auf deinen Weg sein.",
+    "Mach dir selbst heute etwas Gutes.",
+    "Fortschritt beginnt mit einem kleinen Schritt.",
+    "Auch eine Pause gehört zum Fortschritt.",
+    "Dein Wohlbefinden verdient Zeit.",
+    "Du kannst heute neu anfangen.",
+    "Ein guter Tag beginnt mit Freundlichkeit zu dir selbst.",
+    "Du bist mehr als eine Zahl.",
+    "Jeder Tag bringt neue Möglichkeiten.",
+    "Beständigkeit ist wertvoller als Perfektion.",
+    "Deine Energie darf sich verändern.",
+    "Nimm dir Zeit für das, was dir guttut.",
+    "Ein kleiner Erfolg ist trotzdem ein Erfolg.",
+    "Du darfst deine Ziele an deinen Alltag anpassen.",
+    "Feiere, was du bereits geschafft hast.",
+    "Du musst niemandem etwas beweisen.",
+    "Heute zählt auch, was du für dich selbst tust.",
+    "Gib dir dieselbe Geduld wie einem lieben Menschen.",
+    "Dein Körper verdient Respekt.",
+    "Ein neuer Tag, eine neue Chance.",
+    "Du darfst auf dich hören.",
+    "Manchmal ist weniger genau richtig.",
+    "Jeder Anfang ist ein Erfolg.",
+    "Deine Mühe zählt, auch wenn sie nicht sichtbar ist.",
+    "Erholung ist kein Rückschritt.",
+    "Stärke zeigt sich auch darin, Pausen zuzulassen.",
+    "Freude an Bewegung ist ein Gewinn.",
+    "Vertrau auf die kleinen Veränderungen.",
+    "Ein guter Plan lässt Platz für das Leben.",
+    "Du wächst an deinen Erfahrungen.",
+    "Heute darf ganz anders aussehen als gestern.",
+    "Es ist okay, wenn nicht alles nach Plan läuft.",
+    "Stell dein Wohlbefinden an erste Stelle.",
+    "Alles beginnt mit einer Entscheidung für dich.",
+    "Deine eigenen Fortschritte sind genug.",
+    "Gönn dir einen Moment zum Durchatmen.",
+    "Du bist auf deinem eigenen Weg.",
+    "Nicht jeder Schritt muss groß sein.",
+    "Mach Platz für Dinge, die dich glücklich machen.",
+    "Gib dir Raum zum Wachsen.",
+    "Du darfst heute einfach zufrieden sein.",
+    "Genieße die kleinen Dinge.",
+    "Deine Routinen sollen dich unterstützen.",
+    "Der Weg muss nicht gerade sein.",
+    "Sei heute ein bisschen netter zu dir.",
+    "Feiere deine Stärke, nicht deine Zahlen.",
+    "Ein bisschen Bewegung kann Freude machen.",
+    "Es zählt, dass du auf dich achtest.",
+    "Du kannst jederzeit einen neuen Anfang machen.",
+    "Du darfst langsam wachsen.",
+    "Dein heutiges Ich verdient Anerkennung.",
+    "Es geht um dich, nicht um einen Vergleich.",
+    "Gute Gewohnheiten brauchen Zeit.",
+    "Heute ist ein guter Tag, um dir zuzuhören.",
+    "Erlaube dir, deine Erfolge zu genießen.",
+    "Du darfst ausprobieren, was zu dir passt.",
+    "Ein kleiner Schritt bleibt ein Schritt nach vorn.",
+    "Du hast Zeit, deinen eigenen Rhythmus zu finden.",
+    "Dein Wert hängt nicht von deiner Leistung ab."
+];
+function updateDailyMotivation(now = new Date()) {
+    const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    const index = ((day % dailyMotivation.length) + dailyMotivation.length) % dailyMotivation.length;
+    const greeting = document.getElementById("greeting");
+    if (greeting) greeting.textContent = dailyMotivation[index] + " ♡";
+    const date = document.getElementById("today");
+    if (date) date.textContent = now.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long",year:"numeric"});
+}
+window.addEventListener("pageshow", () => updateDailyMotivation());
+document.addEventListener("visibilitychange", () => {if (!document.hidden) updateDailyMotivation();});
+
 // Dashboard aktualisieren
 function updateDashboard() {
+    updateDailyMotivation();
     if (!profile) return;
 
     const targets = profile.targets;
@@ -82,11 +159,6 @@ function updateDashboard() {
             element.textContent = value;
         }
     }
-
-    setText(
-        "greeting",
-        "Hey " + (profile.name || "") + ", schön, dass du da bist! ♡"
-    );
 
     if (!targets) return;
 
@@ -426,6 +498,9 @@ async function restoreBackup(event) {
 
             "\n" +
 
+            "Trainingspläne: " + info.trainingPlans + "\n" +
+            "Läufe: " + info.runs + "\n" +
+            "Rezepte: " + info.recipes + "\n" +
             "Gespeicherte Datenbereiche: " +
 
             info.dataFields +

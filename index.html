@@ -378,13 +378,13 @@ textarea {
 }
 </style>
 
-<link rel="stylesheet" href="nutrition.css?v=10">
-<link rel="stylesheet" href="recipes.css?v=10">
-<link rel="stylesheet" href="planner.css?v=10">
-<link rel="stylesheet" href="training.css?v=10">
-<link rel="stylesheet" href="progress.css?v=10">
-<link rel="stylesheet" href="routines.css?v=10">
-<link rel="stylesheet" href="dashboard.css?v=10">
+<link rel="stylesheet" href="nutrition.css?v=11">
+<link rel="stylesheet" href="recipes.css?v=11">
+<link rel="stylesheet" href="planner.css?v=11">
+<link rel="stylesheet" href="training.css?v=11">
+<link rel="stylesheet" href="progress.css?v=11">
+<link rel="stylesheet" href="routines.css?v=11">
+<link rel="stylesheet" href="dashboard.css?v=11">
 </head>
 
 <body>
@@ -393,7 +393,7 @@ textarea {
 
 <header>
     <h1 class="logo">Glow & Grow ♡</h1>
-    <p class="subtitle">Your personal wellness companion</p>
+    <p class="subtitle">Jeder kleine Schritt ist ein Schritt nach vorn.</p>
 </header>
 <div id="updateBanner" class="update-banner" hidden>
 
@@ -426,7 +426,7 @@ textarea {
 
 <section id="home" class="page active">
 
-<h2 id="greeting">Hey, schön, dass du da bist! ♡</h2>
+<h2 id="greeting">Heute ist eine neue Gelegenheit. ♡</h2>
 <p class="muted" id="today"></p>
 
 <div class="card">
@@ -546,8 +546,6 @@ textarea {
         onclick="showPage('recipesPage')">
     ♡ Mein Kochbuch
 </button>
-    <button class="card menu-item" onclick="showPage('mealPlanPage')">Wochenplanung</button>
-    <button class="card menu-item" onclick="showPage('shoppingPage')">Einkaufsliste</button>
     <button class="card menu-item" onclick="showPage('routinesPage')">Supplemente</button>
 
     <button class="card menu-item" onclick="showPage('settings')">
@@ -555,7 +553,7 @@ textarea {
     </button>
 
     <p class="muted version-info">
-        Glow & Grow · Version 1.0
+        Glow & Grow · Version 1.1
     </p>
 
 </section>
@@ -751,7 +749,7 @@ Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle med
     <p class="muted">
         Sichere deine persönlichen Daten, dein Profil,
         deine Ernährungsziele, dein Ernährungstagebuch,
-        deine Favoriten, Rezepte, Wochenpläne, Einkaufslisten, Trainings, Körpermaße und Routinen in einer gemeinsamen Datei.
+        deine Favoriten, Rezepte, Trainingspläne, Läufe, Trainings, Körpermaße, Routinen und bisherige Planungsdaten in einer gemeinsamen Datei.
     </p>
 
     <div class="backup-info">
@@ -863,7 +861,7 @@ Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle med
         <small>Aktuell installierte Version</small>
 
         <strong id="currentAppVersion">
-            1.0
+            1.1
         </strong>
 
     </div>
@@ -914,9 +912,9 @@ Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle med
 </div>
 
 <p class="muted version-info">
-    Glow & Grow · Version 1.0
+    Glow & Grow · Version 1.1
     <br>
-    Made for your personal wellness journey ♡
+    Mit Liebe für deinen Alltag gemacht ♡
 </p>
 
 </section>
@@ -934,12 +932,12 @@ onclick="showPage('home')">
 
 <button data-page="nutrition"
 onclick="showPage('nutrition')">
-<span>♧</span>Ernährung
+<span aria-hidden="true">🥗</span>Ernährung
 </button>
 
 <button data-page="training"
 onclick="showPage('training')">
-<span>⚡</span>Training
+<span aria-hidden="true">🏋🏼‍♀️</span>Training
 </button>
 
 <button data-page="progress"
@@ -954,26 +952,29 @@ onclick="showPage('more')">
 
 </nav>
 
-<script src="database.js?v=10"></script>
-<script src="app.js?v=10"></script>
-<script src="nutrition.js?v=10"></script>
-<script src="nutrition-ui.js?v=10"></script>
- <script src="recipes.js?v=10"></script>
-<script src="recipes-ui.js?v=10"></script>
-<script src="wellness.js?v=10"></script>
-<script src="recommendations.js?v=10"></script>
-<script src="mealplan.js?v=10"></script>
-<script src="shopping.js?v=10"></script>
-<script src="planner-ui.js?v=10"></script>
-<script src="training.js?v=10"></script>
-<script src="training-ui.js?v=10"></script>
-<script src="progress.js?v=10"></script>
-<script src="progress-ui.js?v=10"></script>
-<script src="routines.js?v=10"></script>
-<script src="routines-ui.js?v=10"></script>
-<script src="dashboard.js?v=10"></script>
-<script src="dashboard-ui.js?v=10"></script>
-<script src="update.js?v=10"></script>
+<script src="database.js?v=11"></script>
+<script src="app.js?v=11"></script>
+<script src="nutrition.js?v=11"></script>
+<script src="nutrition-ui.js?v=11"></script>
+ <script src="recipes.js?v=11"></script>
+<script src="recipe-import.js?v=11"></script>
+<script src="recipes-ui.js?v=11"></script>
+<script src="wellness.js?v=11"></script>
+<script src="recommendations.js?v=11"></script>
+<script src="mealplan.js?v=11"></script>
+<script src="shopping.js?v=11"></script>
+<script src="planner-ui.js?v=11"></script>
+<script src="training.js?v=11"></script>
+<script src="training-plans.js?v=11"></script>
+<script src="training-extra-ui.js?v=11"></script>
+<script src="training-ui.js?v=11"></script>
+<script src="progress.js?v=11"></script>
+<script src="progress-ui.js?v=11"></script>
+<script src="routines.js?v=11"></script>
+<script src="routines-ui.js?v=11"></script>
+<script src="dashboard.js?v=11"></script>
+<script src="dashboard-ui.js?v=11"></script>
+<script src="update.js?v=11"></script>
 
 <script>
 
@@ -1083,6 +1084,7 @@ if (id === "recipesPage") {
     }
 
     if (id === "home") {
+        updateDailyMotivation();
         refreshNutritionDashboard().catch(console.error);
     }
 

@@ -11,8 +11,7 @@ const GlowDashboard = (() => {
             lastTraining,
             trainingWeek,
             weight,
-            routines,
-            plan
+            routines
         ] = await Promise.all([
 
             GlowWellness.getProfile(),
@@ -27,9 +26,7 @@ const GlowDashboard = (() => {
 
             GlowProgress.getStats("weight"),
 
-            GlowRoutines.getTodaySummary(),
-
-            GlowMealPlan.getPlan(today)
+            GlowRoutines.getTodaySummary()
 
         ]);
 
@@ -49,9 +46,7 @@ const GlowDashboard = (() => {
 
             weight,
 
-            routines,
-
-            plannedMeals: plan.days[today] || []
+            routines
 
         };
 
@@ -59,8 +54,7 @@ const GlowDashboard = (() => {
 
     async function getRecommendations() {
 
-        return await GlowRecommendations
-            .recommendForToday();
+        return await GlowRecommendations.recommendForToday();
 
     }
 

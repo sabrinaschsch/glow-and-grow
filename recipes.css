@@ -425,3 +425,10 @@
 #recipeDiaryForm {
     margin-top: 15px;
 }
+
+.recipe-import-button {margin: 8px 0 16px;}
+.recipe-import-intro {border-top: 3px solid #929D80;}
+.recipe-import-intro p {line-height:1.55;}
+.recipe-card details {margin-top:12px; border-top:1px solid #F1DFDA; padding-top:10px;}
+.recipe-card summary {cursor:pointer; color:#806F68;}
+.recipe-card [role="status"] {white-space:pre-wrap; overflow-wrap:anywhere;}

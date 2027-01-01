@@ -43,8 +43,7 @@ const GlowRecipesUI = (() => {
     function nutritionHTML(nutrition, incomplete = []) {
 
         const value = key =>
-            format(nutrition[key]) +
-            (incomplete.includes(key) ? "*" : "");
+            incomplete.includes(key) ? "–*" : format(nutrition[key]);
 
         return `
 
@@ -79,7 +78,7 @@ const GlowRecipesUI = (() => {
 
             ${incomplete.length ? `
                 <p class="recipe-note">
-                    * Nährwerte teilweise unvollständig.
+                    * Für diese Nährwerte fehlen Zutatenangaben.
                 </p>
             ` : ""}
 
@@ -87,7 +86,8 @@ const GlowRecipesUI = (() => {
 
     }
 
-    async function render() {
+    async function render(resetFilters = false) {
+        if (resetFilters) filters = {query:"",category:"",tag:"",favoritesOnly:false};
 
         root().innerHTML = `
 
@@ -105,6 +105,8 @@ const GlowRecipesUI = (() => {
                 </button>
 
             </div>
+
+            <button class="recipe-primary recipe-import-button" onclick="GlowRecipeImportUI.render()">✧ Rezepte mit KI erstellen &amp; importieren</button>
 
             <div class="recipe-filter-card">
 
@@ -779,6 +781,7 @@ const GlowRecipesUI = (() => {
                   response.products ||
                   [];
 
+            ingredientResults = ingredientResults.filter(food => food.nutritionBasis !== 1);
             renderFoodResults();
 
         } catch (error) {
@@ -961,7 +964,7 @@ const GlowRecipesUI = (() => {
 
         if (!activeRecipe) return;
 
-        displayedServings = activeRecipe.servings;
+        displayedServings = 2;
 
         renderDetails();
 
@@ -1064,7 +1067,8 @@ const GlowRecipesUI = (() => {
 
             <div class="recipe-card">
 
-                <h3>Portionen</h3>
+                <h3>Für wie viele Personen kochst du?</h3>
+                <p class="recipe-note">Die Zutatenmengen werden angepasst. Die eigene gegessene Portion trägst du separat ein.</p>
 
                 <div class="recipe-portion-control">
 
@@ -1085,6 +1089,7 @@ const GlowRecipesUI = (() => {
                 </div>
 
                 <h3>Nährwerte pro Portion</h3>
+                ${recipe.nutritionEstimated ? '<p class="recipe-note">Geschätzte Nährwerte aus dem Rezeptimport.</p>' : ""}
 
                 ${nutritionHTML(
                     recipe.nutrition.perServing,
@@ -1266,7 +1271,8 @@ const GlowRecipesUI = (() => {
 
                 </select>
 
-                <label>Gegessene Portionen</label>
+                <label>Deine gegessenen Portionen</label>
+                <p class="recipe-note">Wenn ihr zu zweit esst und du die Hälfte gegessen hast, trage 1 Portion ein.</p>
 
                 <input
                     id="recipeDiaryServings"
@@ -1277,6 +1283,7 @@ const GlowRecipesUI = (() => {
 
                 <button
                     class="recipe-primary"
+                    id="recipeTrackButton"
                     onclick="GlowRecipesUI.addToDiary()">
 
                     Mahlzeit speichern
@@ -1290,7 +1297,9 @@ const GlowRecipesUI = (() => {
     }
 
     async function addToDiary() {
-
+        const button=document.getElementById("recipeTrackButton");
+        if (!button || button.disabled) return;
+        button.disabled=true;
         try {
 
             const date =
@@ -1311,18 +1320,7 @@ const GlowRecipesUI = (() => {
 
             }
 
-            const food = GlowRecipes.createFoodFromRecipe(
-                activeRecipe
-            );
-
-            const amount = servings;
-
-            await GlowNutrition.addEntry({
-    date,
-    meal,
-    food,
-    amount
-});
+            await GlowRecipeTracking.addRecipe({date, meal, recipe: activeRecipe, portions: servings});
 
             if (
                 typeof refreshNutritionDashboard === "function"
@@ -1342,7 +1340,7 @@ const GlowRecipesUI = (() => {
 
             alert(error.message);
 
-        }
+        } finally { button.disabled=false; }
 
     }
 
