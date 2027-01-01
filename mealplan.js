@@ -18,15 +18,21 @@ const GlowMealPlan = (() => {
 
         const plans = await getPlans();
 
-        return plans[weekStart] || {
+        const plan = plans[weekStart] || {
 
             weekStart,
 
             days: {},
 
-            updatedAt: null
-
-        };
+            updatedAt: null};
+        for (const [day, meals] of Object.entries(plan.days)) {
+            const entries = await GlowNutrition.getEntries(day);
+            for (const meal of meals) {
+                const entry = entries.find(e=>e.planMealId===meal.id || (meal.diaryEntryId && e.id===meal.diaryEntryId));
+                meal.tracked=Boolean(entry); meal.diaryEntryId=entry?.id || null;
+            }
+        }
+        return plan;
 
     }
 
@@ -180,6 +186,8 @@ const GlowMealPlan = (() => {
         date = GlowWellness.dateKey()
     ) {
 
+        const existingPlan = await getPlan(date);
+        if(Object.values(existingPlan.days).some(meals=>meals.some(meal=>meal.tracked))) throw new Error('Diese Woche enthält bereits erfasste Mahlzeiten. Bitte ändere die übrigen Mahlzeiten einzeln.');
         const profile =
             await GlowWellness.getProfile();
 
