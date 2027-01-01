@@ -557,7 +557,7 @@ const GlowNutrition = (() => {
                 ? null
 
                 : Math.round(
-                    value * amount
+                    value * amount * 100 / (food.nutritionBasis || 100)
                 ) / 100;
 
         }
@@ -567,6 +567,7 @@ const GlowNutrition = (() => {
     }
 
     function getPortions(food) {
+        if(food.nutritionBasis === 1) return [0.5,1,1.5,2].map(amount=>({amount,label:amount.toLocaleString('de-DE')+' Portion(en)'}));
 
         const portions = [
 
@@ -683,15 +684,16 @@ const GlowNutrition = (() => {
 
         food,
 
-        amount
-
+        amount, planMealId = null
     }) {
 
         const entries = await getEntries(date);
+        if(planMealId){const existing=entries.find(e=>e.planMealId===planMealId);if(existing)return existing;}
 
         const entry = {
 
             id: createId(),
+            planMealId,
 
             date,
 
