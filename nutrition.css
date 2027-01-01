@@ -1,0 +1,296 @@
+/* Glow & Grow – Ernährungstagebuch */
+
+#nutritionContent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 24px;
+}
+
+/* Tagesauswahl */
+
+.nutrition-date {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    background: var(--white);
+    border-radius: 20px;
+}
+
+.nutrition-date > div {
+    text-align: center;
+}
+
+.nutrition-date strong {
+    display: block;
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.nutrition-date button {
+    background: var(--pink);
+    color: var(--text);
+    border: none;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.nutrition-date input {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    max-width: 150px;
+}
+
+/* Karten */
+
+.nutrition-card {
+    background: var(--white);
+    padding: 20px;
+    border-radius: 22px;
+    box-shadow: 0 4px 16px rgba(73, 61, 57, 0.04);
+}
+
+.nutrition-card h2 {
+    font-family: Georgia, serif;
+    font-weight: normal;
+    font-size: 24px;
+    margin: 0 0 15px;
+}
+
+.nutrition-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 10px;
+}
+
+.nutrition-card small {
+    color: #8C7D76;
+    font-size: 12px;
+}
+
+.nutrition-muted {
+    color: #A49790;
+    font-size: 13px;
+    margin: 12px 0 0;
+}
+
+/* Kalorien und Nährstoffe */
+
+.nutrition-calories {
+    font-family: Georgia, serif;
+    font-size: 38px;
+    color: var(--rose);
+    text-align: center;
+    margin: 20px 0;
+}
+
+.nutrition-calories small {
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.nutrition-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--cream);
+    font-size: 14px;
+}
+
+.nutrition-row:last-child {
+    border-bottom: none;
+}
+
+.nutrition-row strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Mahlzeiten */
+
+.nutrition-meal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.nutrition-meal-header h3 {
+    margin-bottom: 4px;
+}
+
+.nutrition-add {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 14px;
+    background: var(--sage);
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.nutrition-entry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--cream);
+}
+
+.nutrition-entry:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.nutrition-entry > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.nutrition-entry strong {
+    display: block;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.nutrition-entry small {
+    display: block;
+    margin-top: 5px;
+}
+
+.nutrition-entry button {
+    border: none;
+    background: var(--cream);
+    color: var(--text);
+    border-radius: 10px;
+    width: 36px;
+    height: 38px;
+    flex-shrink: 0;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+/* Eingabefelder */
+
+.nutrition-card input,
+.nutrition-card select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #E7DCD5;
+    border-radius: 12px;
+    background: var(--cream);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    margin: 8px 0 14px;
+}
+
+.nutrition-card input:focus,
+.nutrition-card select:focus {
+    outline: none;
+    border-color: var(--rose);
+}
+
+.nutrition-card label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+/* Schaltflächen */
+
+.nutrition-primary,
+.nutrition-secondary {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    border: none;
+    border-radius: 13px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.nutrition-primary {
+    background: var(--rose);
+    color: white;
+}
+
+.nutrition-secondary {
+    background: var(--pink);
+    color: var(--text);
+}
+
+.nutrition-back {
+    align-self: flex-start;
+    background: transparent;
+    color: var(--rose);
+    border: none;
+    font-size: 15px;
+    padding: 8px 0;
+    cursor: pointer;
+}
+
+/* Lebensmittelsuche */
+
+#foodResults {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.nutrition-food-result {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 16px;
+    background: var(--white);
+    color: var(--text);
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.nutrition-food-result strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.nutrition-food-result small {
+    display: block;
+    color: #8C7D76;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+#portionNutrients {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 5px 15px;
+    margin: 18px 0;
+}
+
+#portionNutrients .nutrition-row {
+    border-bottom: 1px solid #E7DCD5;
+}
+
+#portionNutrients .nutrition-row:last-child {
+    border-bottom: none;
+}
