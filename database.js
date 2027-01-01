@@ -412,7 +412,7 @@ const GlowDB = (() => {
         const arrayKeys = [
             "customFoods",
             "favoriteFoods",
-            "recentFoods", "recipes", "trainingSessions", "bodyMeasurements", "wellnessRoutines"
+            "recentFoods", "recipes", "trainingSessions", "trainingPlans", "bodyMeasurements", "wellnessRoutines"
         ];
 
         for (const key of keys) {
@@ -433,6 +433,20 @@ const GlowDB = (() => {
 
             }
 
+            if (key === "trainingPlans") {
+                const ids = new Set();
+                for (const plan of value) {
+                    if (!plan || typeof plan.id !== "string" || ids.has(plan.id))
+                        throw new Error("Ungültiger Trainingsplan in Datensicherung.");
+                    GlowTrainingPlans.normalizePlan(plan);
+                    ids.add(plan.id);
+                }
+            }
+            if (key === "trainingSessions") {
+                for (const session of value) {
+                    if (session?.type === "Laufen") GlowRunning.normalize(session.run || {});
+                }
+            }
             if (["mealPlans","shoppingLists","wellnessRoutineLog"].includes(key) && (!value || typeof value !== "object" || Array.isArray(value))) throw new Error("Ungültiges Datenformat: "+key);
             if (
                 key === "profile" &&
@@ -504,6 +518,9 @@ const GlowDB = (() => {
 
                 : 0,
 
+            trainingPlans: data.trainingPlans?.length || 0,
+            runs: (data.trainingSessions || []).filter(session => session?.type === "Laufen" && session.run).length,
+            recipes: data.recipes?.length || 0,
             dataFields: Object.keys(data).length
 
         };

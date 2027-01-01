@@ -129,8 +129,9 @@ const GlowTrainingUI = (() => {
         const sessions =
             await GlowTraining.getSessions();
 
-        const dates =
-            GlowWellness.getWeekDates();
+        const dates = GlowWellness.getWeekDates();
+        const plans = await GlowTrainingPlans.getPlans();
+        const runs = await GlowRunning.getRuns();
 
         root().innerHTML = `
 
@@ -149,7 +150,7 @@ const GlowTrainingUI = (() => {
                 <h2>
 
                     ${last
-                        ? esc(last.type)
+                        ? esc(last.planName || last.type)
                         : "Bereit für dein erstes Training?"}
 
                 </h2>
@@ -241,6 +242,8 @@ const GlowTrainingUI = (() => {
                 + Training erfassen
 
             </button>
+
+            ${GlowTrainingExtras.overviewHTML(plans, runs)}
 
             <h3 class="training-heading">
                 Mein Krafttraining
@@ -347,6 +350,7 @@ const GlowTrainingUI = (() => {
         `;
 
         bindActions();
+        GlowTrainingExtras.bindOverview(plans);
 
     }
 
@@ -360,7 +364,7 @@ const GlowTrainingUI = (() => {
 
                     <div>
 
-                        <strong>${esc(session.type)}</strong>
+                        <strong>${esc(session.planName || session.type)}</strong>
 
                         <small>
 
@@ -395,6 +399,8 @@ const GlowTrainingUI = (() => {
                     </button>
 
                 </div>
+
+                ${session.run ? `<p class="muted">${format(session.run.distance)} km · ${GlowRunning.pace(session.run.distance, session.run.seconds)} min/km</p>` : ""}
 
                 ${(session.exercises || []).length
 
@@ -432,7 +438,7 @@ const GlowTrainingUI = (() => {
 
     }
 
-    async function openEditor(id = null, type = "Hyrox") {
+    async function openEditor(id = null, type = "Sonstiges", plan = null) {
 
         const existing = id
 
@@ -444,7 +450,9 @@ const GlowTrainingUI = (() => {
             throw new Error("Training nicht gefunden.");
         }
 
-        draft = existing
+        if (existing?.type === "Laufen" || type === "Laufen") return GlowTrainingExtras.openRun(id);
+
+        draft = plan ? await GlowTrainingPlans.prepareSession(plan) : existing
 
             ? JSON.parse(JSON.stringify(existing))
 
@@ -471,6 +479,10 @@ const GlowTrainingUI = (() => {
 
     }
 
+    async function openPlan(plan) {
+        await openEditor(null, "Krafttraining", plan);
+    }
+
     function renderEditor() {
 
         root().innerHTML = `
@@ -487,7 +499,7 @@ const GlowTrainingUI = (() => {
 
                 ${draft.id
                     ? "Training bearbeiten"
-                    : "Training erfassen"}
+                    : esc(draft.planName || "Training erfassen")}
 
             </h2>
 
@@ -511,9 +523,9 @@ const GlowTrainingUI = (() => {
 
                     <label>Trainingsart</label>
 
-                    <select id="trainingType">
+                    <select id="trainingType" ${draft.planId ? "disabled" : ""}>
 
-                        ${GlowTraining.types.map(type => `
+                        ${GlowTraining.types.filter(type => type !== "Laufen").map(type => `
 
                             <option
 
@@ -559,6 +571,7 @@ const GlowTrainingUI = (() => {
 
                 </div>
 
+                ${draft.planId ? `<p class="muted">Die letzten Gewichte sind als Vorschlag übernommen. Bitte trage die tatsächlich absolvierten Sätze und Gewichte ein.</p>` : ""}
                 <h3>Kraftübungen (optional)</h3>
 
                 <p class="muted">
@@ -1269,6 +1282,7 @@ const GlowTrainingUI = (() => {
         render,
 
         openEditor,
+        openPlan,
 
         openStrength,
 

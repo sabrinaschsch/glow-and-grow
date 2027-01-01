@@ -4,6 +4,7 @@ const GlowTraining = (() => {
 
     const types = [
         "Krafttraining",
+        "Laufen",
         "Hyrox",
         "Crosstraining",
         "Cardio",
@@ -37,7 +38,8 @@ const GlowTraining = (() => {
             session => session.id === data.id
         );
 
-        const duration = Number(data.duration || 0);
+        const run = data.type === "Laufen" ? GlowRunning.normalize(data.run || {}) : null;
+        const duration = run ? run.seconds / 60 : Number(data.duration || 0);
 
         if (!types.includes(data.type)) {
             throw new Error("Bitte wähle eine Trainingsart.");
@@ -103,7 +105,9 @@ const GlowTraining = (() => {
 
             notes: String(data.notes || "").trim(),
 
-            exercises,
+            exercises: run ? [] : exercises,
+            ...(run ? {run} : {}),
+            ...(data.type === "Krafttraining" && (data.planId || existing?.planId) ? {planId: data.planId || existing.planId, planName: String(data.planName || existing?.planName || "")} : {}),
 
             createdAt:
                 existing?.createdAt ||
