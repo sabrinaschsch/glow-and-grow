@@ -42,28 +42,101 @@ const GlowNutrition = (() => {
 
     }
 
+    function normalizeText(text) {
+
+        return String(text || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .trim();
+
+    }
+
+    function readName(value) {
+
+        if (typeof value === "string") {
+            return value;
+        }
+
+        if (Array.isArray(value)) {
+
+            const german = value.find(
+                item => item.lang === "de"
+            );
+
+            const english = value.find(
+                item => item.lang === "en"
+            );
+
+            return german?.text ||
+                german?.value ||
+                english?.text ||
+                english?.value ||
+                value[0]?.text ||
+                value[0]?.value ||
+                "";
+
+        }
+
+        if (value && typeof value === "object") {
+
+            return value.de ||
+                value.en ||
+                value.main ||
+                "";
+
+        }
+
+        return "";
+
+    }
+
+    function readBrands(value) {
+
+        if (Array.isArray(value)) {
+
+            return value
+                .map(brand =>
+                    String(brand)
+                        .replace(/^[a-z]{2}:/i, "")
+                        .replace(/-/g, " ")
+                )
+                .join(", ");
+
+        }
+
+        return String(value || "");
+
+    }
+
     function normalizeProduct(product) {
 
         const n = product.nutriments || {};
 
-        const unit = product.nutrition_data_per === "100ml"
-            ? "ml"
-            : "g";
+        const unit =
+            product.nutrition_data_per === "100ml" ||
+            product.product_quantity_unit === "ml" ||
+            product.product_quantity_unit === "l"
+                ? "ml"
+                : "g";
 
         return {
 
             id: "off-" + product.code,
 
-            barcode: product.code || "",
+            barcode: String(product.code || ""),
 
             name:
-                product.product_name_de ||
-                product.product_name ||
+                readName(product.product_name_de) ||
+                readName(product.product_name) ||
                 "Unbekanntes Produkt",
 
-            brand: product.brands || "",
+            brand: readBrands(product.brands),
 
-            image: product.image_front_small_url || "",
+            image:
+                product.image_front_small_url ||
+                product.image_front_url ||
+                "",
 
             quantity: product.quantity || "",
 
@@ -73,6 +146,11 @@ const GlowNutrition = (() => {
                 numberOrNull(product.serving_quantity),
 
             unit,
+
+            countries:
+                product.countries_tags ||
+                product.countries ||
+                [],
 
             nutrients: {
 
@@ -96,16 +174,6 @@ const GlowNutrition = (() => {
             source: "Open Food Facts"
 
         };
-
-    }
-
-    function normalizeText(text) {
-
-        return String(text || "")
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .trim();
 
     }
 
@@ -144,20 +212,152 @@ const GlowNutrition = (() => {
 
         foods.unshift(food);
 
-        foods = foods.slice(0, 100);
-
         await GlowDB.save(
             "recentFoods",
-            foods
+            foods.slice(0, 100)
         );
 
     }
 
-    async function searchFoods(query) {
+    async function getCachedProduct(barcode) {
 
-        query = query.trim();
+        const cache = await GlowDB.load(
+            "productCache",
+            {}
+        );
 
-        if (query.length < 2) {
+        return cache[barcode] || null;
+
+    }
+
+    async function cacheProduct(food) {
+
+        if (!food.barcode) {
+            return;
+        }
+
+        const cache = await GlowDB.load(
+            "productCache",
+            {}
+        );
+
+        cache[food.barcode] = food;
+
+        const keys = Object.keys(cache);
+
+        if (keys.length > 300) {
+
+            delete cache[keys[0]];
+
+        }
+
+        await GlowDB.save(
+            "productCache",
+            cache
+        );
+
+    }
+
+    async function fetchProduct(barcode) {
+
+        const cached = await getCachedProduct(
+            barcode
+        );
+
+        if (cached) {
+            return cached;
+        }
+
+        const response = await fetch(
+
+            "https://world.openfoodfacts.org/api/v2/product/" +
+            encodeURIComponent(barcode) +
+            ".json"
+
+        );
+
+        if (response.status === 404) {
+            return null;
+        }
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Produktabfrage fehlgeschlagen: " +
+                response.status
+            );
+
+        }
+
+        const data = await response.json();
+
+        if (
+            data.status !== 1 ||
+            !data.product
+        ) {
+            return null;
+        }
+
+        const food = normalizeProduct(
+            data.product
+        );
+
+        await cacheProduct(food);
+
+        return food;
+
+    }
+
+    function getBrands(foods) {
+
+        const brands = new Set();
+
+        foods.forEach(food => {
+
+            String(food.brand || "")
+                .split(",")
+                .map(brand => brand.trim())
+                .filter(Boolean)
+                .forEach(brand =>
+                    brands.add(brand)
+                );
+
+        });
+
+        return Array.from(brands).sort(
+            (a, b) => a.localeCompare(b, "de")
+        );
+
+    }
+
+    function filterByBrand(foods, brand) {
+
+        if (!brand) {
+            return foods;
+        }
+
+        return foods.filter(food =>
+
+            normalizeText(food.brand)
+                .includes(normalizeText(brand))
+
+        );
+
+    }
+
+    async function searchFoods(
+        query,
+        brand = "",
+        page = 1
+    ) {
+
+        query = String(query || "").trim();
+        brand = String(brand || "").trim();
+
+        if (
+            query.length < 2 &&
+            brand.length < 2
+        ) {
             return [];
         }
 
@@ -165,36 +365,38 @@ const GlowNutrition = (() => {
         const favorites = await getFavorites();
         const recentFoods = await getRecentFoods();
 
+        const cache = await GlowDB.load(
+            "productCache",
+            {}
+        );
+
         const localFoods = [
 
             ...customFoods,
             ...favorites,
-            ...recentFoods
+            ...recentFoods,
+            ...Object.values(cache)
 
         ].filter(food =>
-            matchesSearch(food, query)
+
+            matchesSearch(food, query) &&
+            (
+                !brand ||
+                normalizeText(food.brand)
+                    .includes(normalizeText(brand))
+            )
+
         );
 
         const params = new URLSearchParams({
 
-            search_terms: query,
+            q: query || brand,
+
+            langs: "de",
 
             page_size: "50",
 
-            fields: [
-
-                "code",
-                "product_name",
-                "product_name_de",
-                "brands",
-                "nutriments",
-                "image_front_small_url",
-                "quantity",
-                "serving_size",
-                "serving_quantity",
-                "nutrition_data_per"
-
-            ].join(",")
+            page: String(page)
 
         });
 
@@ -204,7 +406,7 @@ const GlowNutrition = (() => {
 
             const response = await fetch(
 
-                "https://world.openfoodfacts.org/api/v2/search?" +
+                "https://search.openfoodfacts.org/search?" +
                 params.toString()
 
             );
@@ -212,23 +414,46 @@ const GlowNutrition = (() => {
             if (!response.ok) {
 
                 throw new Error(
-                    "Fehlercode: " + response.status
+                    "Fehlercode: " +
+                    response.status
                 );
 
             }
 
             const data = await response.json();
 
-            onlineFoods = (data.products || [])
+            const hits = Array.isArray(data.hits)
+                ? data.hits
+                : [];
 
-                .map(normalizeProduct)
+            onlineFoods = hits
 
-                .filter(food =>
+                .filter(product =>
 
-                    food.nutrients.calories !== null &&
-                    matchesSearch(food, query)
+                    product.code &&
+                    product.obsolete !== true
 
-                );
+                )
+
+                .map(normalizeProduct);
+
+            onlineFoods = filterByBrand(
+                onlineFoods,
+                brand
+            );
+
+            onlineFoods.sort((a, b) => {
+
+                const aGerman =
+                    a.countries.includes("en:germany");
+
+                const bGerman =
+                    b.countries.includes("en:germany");
+
+                return Number(bGerman) -
+                    Number(aGerman);
+
+            });
 
         } catch (error) {
 
@@ -267,52 +492,24 @@ const GlowNutrition = (() => {
 
     }
 
-    function getBrands(foods) {
+    async function getFoodDetails(food) {
 
-        const brands = new Set();
-
-        foods.forEach(food => {
-
-            String(food.brand || "")
-
-                .split(",")
-
-                .map(brand => brand.trim())
-
-                .filter(Boolean)
-
-                .forEach(brand =>
-                    brands.add(brand)
-                );
-
-        });
-
-        return Array.from(brands).sort(
-            (a, b) => a.localeCompare(b, "de")
-        );
-
-    }
-
-    function filterByBrand(foods, brand) {
-
-        if (!brand) {
-            return foods;
+        if (!food.barcode) {
+            return food;
         }
 
-        return foods.filter(food =>
+        if (
+            food.nutrients.calories !== null &&
+            food.image
+        ) {
+            return food;
+        }
 
-            String(food.brand || "")
-
-                .split(",")
-
-                .some(item =>
-
-                    normalizeText(item) ===
-                    normalizeText(brand)
-
-                )
-
+        const detailedFood = await fetchProduct(
+            food.barcode
         );
+
+        return detailedFood || food;
 
     }
 
@@ -328,57 +525,7 @@ const GlowNutrition = (() => {
 
         }
 
-        const recentFoods = await getRecentFoods();
-
-        const localFood = recentFoods.find(
-
-            food => food.barcode === barcode
-
-        );
-
-        if (localFood) {
-            return localFood;
-        }
-
-        const response = await fetch(
-
-            "https://world.openfoodfacts.org/api/v2/product/" +
-            encodeURIComponent(barcode) +
-            ".json"
-
-        );
-
-        if (response.status === 404) {
-            return null;
-        }
-
-        if (!response.ok) {
-
-            throw new Error(
-
-                "Produkt konnte nicht geladen werden. Fehlercode: " +
-                response.status
-
-            );
-
-        }
-
-        const data = await response.json();
-
-        if (
-            data.status !== 1 ||
-            !data.product
-        ) {
-            return null;
-        }
-
-        const food = normalizeProduct(
-            data.product
-        );
-
-        await rememberFood(food);
-
-        return food;
+        return await fetchProduct(barcode);
 
     }
 
@@ -494,6 +641,17 @@ const GlowNutrition = (() => {
                         unit + ")",
 
                     amount
+
+                });
+
+                portions.push({
+
+                    label:
+                        "½ Packung (" +
+                        amount / 2 + " " +
+                        unit + ")",
+
+                    amount: amount / 2
 
                 });
 
@@ -892,6 +1050,8 @@ const GlowNutrition = (() => {
         searchFoods,
 
         findBarcode,
+
+        getFoodDetails,
 
         calculatePortion,
 
