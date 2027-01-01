@@ -118,6 +118,19 @@ h3 {
     border-radius: 10px;
     background: var(--pink);
     margin-top: 5px;
+    overflow: hidden;
+}
+
+.bar > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--rose);
+    border-radius: 10px;
+}
+
+.bar.sage > span {
+    background: var(--sage);
 }
 
 .sage {
@@ -249,6 +262,9 @@ textarea {
 }
 
 </style>
+
+<link rel="stylesheet" href="nutrition.css?v=03">
+
 </head>
 
 <body>
@@ -273,35 +289,59 @@ textarea {
     <div class="nutrition">
 
         <div class="circle">
-            <strong>0</strong>
+            <strong id="caloriesConsumed">0</strong>
             <small>von <span id="calorieTarget">–</span> kcal</small>
         </div>
 
         <div class="macros">
 
             <div class="macro">
-                Eiweiß · 0 / <span id="proteinTarget">–</span> g
-                <div class="bar"></div>
+                Eiweiß ·
+                <span id="proteinConsumed">0</span> /
+                <span id="proteinTarget">–</span> g
+
+                <div class="bar">
+                    <span id="proteinBar"></span>
+                </div>
             </div>
 
             <div class="macro">
-                Kohlenhydrate · 0 / <span id="carbsTarget">–</span> g
-                <div class="bar"></div>
+                Kohlenhydrate ·
+                <span id="carbsConsumed">0</span> /
+                <span id="carbsTarget">–</span> g
+
+                <div class="bar">
+                    <span id="carbsBar"></span>
+                </div>
             </div>
 
             <div class="macro">
-                Fett · 0 / <span id="fatTarget">–</span> g
-                <div class="bar"></div>
+                Fett ·
+                <span id="fatConsumed">0</span> /
+                <span id="fatTarget">–</span> g
+
+                <div class="bar">
+                    <span id="fatBar"></span>
+                </div>
             </div>
 
             <div class="macro">
-                Ballaststoffe · 0 / <span id="fiberTarget">–</span> g
-                <div class="bar sage"></div>
+                Ballaststoffe ·
+                <span id="fiberConsumed">0</span> /
+                <span id="fiberTarget">–</span> g
+
+                <div class="bar sage">
+                    <span id="fiberBar"></span>
+                </div>
             </div>
 
         </div>
     </div>
 </div>
+
+<p id="nutritionWarning" class="muted" hidden>
+    * Einige Nährwertangaben fehlen.
+</p>
 
 <div class="card tip">
     <h3>🌷 Dein Tagesimpuls</h3>
@@ -334,20 +374,23 @@ textarea {
 <!-- ERNÄHRUNG -->
 
 <section id="nutrition" class="page">
+
     <h2>Ernährung</h2>
-    <div class="card">
-        <h3>Dein Ernährungstagebuch</h3>
-        <p class="muted">Diese Funktion folgt in einer späteren Version.</p>
-    </div>
+
+    <div id="nutritionContent"></div>
+
 </section>
 
 <!-- TRAINING -->
 
 <section id="training" class="page">
     <h2>Training</h2>
+
     <div class="card">
         <h3>Deine Trainingspläne</h3>
-        <p class="muted">Diese Funktion folgt in einer späteren Version.</p>
+        <p class="muted">
+            Diese Funktion folgt in einer späteren Version.
+        </p>
     </div>
 </section>
 
@@ -355,9 +398,12 @@ textarea {
 
 <section id="progress" class="page">
     <h2>Fortschritt</h2>
+
     <div class="card">
         <h3>Deine persönliche Entwicklung</h3>
-        <p class="muted">Diese Funktion folgt in einer späteren Version.</p>
+        <p class="muted">
+            Diese Funktion folgt in einer späteren Version.
+        </p>
     </div>
 </section>
 
@@ -380,7 +426,7 @@ textarea {
         ⚙ Einstellungen & Datensicherung
     </button>
 
-    <p class="muted">Glow & Grow · Version 0.2</p>
+    <p class="muted">Glow & Grow · Version 0.3</p>
 
 </section>
 
@@ -602,8 +648,10 @@ onclick="showPage('more')">
 
 </nav>
 
-<script src="database.js"></script>
-<script src="app.js"></script>
+<script src="database.js?v=03"></script>
+<script src="app.js?v=03"></script>
+<script src="nutrition.js?v=03"></script>
+<script src="nutrition-ui.js?v=03"></script>
 
 <script>
 
@@ -659,6 +707,14 @@ function showPage(id) {
     }
 
     window.scrollTo(0, 0);
+
+    if (id === "nutrition") {
+        GlowNutritionUI.render().catch(showNutritionError);
+    }
+
+    if (id === "home") {
+        refreshNutritionDashboard().catch(console.error);
+    }
 }
 
 async function openProfile() {
@@ -727,15 +783,19 @@ function previewTargets() {
     try {
 
         for (const id of ["age", "height", "weight", "activity"]) {
+
             if (!document.getElementById(id).reportValidity()) {
                 return;
             }
+
         }
 
         const targets = calculateTargets(readProfile());
 
         if (targets.calories < 1200) {
+
             alert("Der berechnete Wert ist sehr niedrig. Bitte lass deinen Energiebedarf individuell prüfen.");
+
             return;
         }
 
@@ -810,11 +870,13 @@ document.getElementById("profileForm")
             Math.abs(macroCalories - data.targets.calories) >
             data.targets.calories * 0.1
         ) {
+
             if (!confirm(
                 "Deine Makronährstoffe weichen deutlich von deinem Kalorienziel ab. Trotzdem speichern?"
             )) {
                 return;
             }
+
         }
 
         await saveProfile(data);
@@ -836,15 +898,84 @@ document.getElementById("profileForm")
 
 async function backupWithStatus() {
 
-    const status = document.getElementById("backupStatus");
+    const status =
+        document.getElementById("backupStatus");
 
     try {
+
         await downloadBackup();
-        status.textContent = "Der Export wurde gestartet. Prüfe bitte deine Downloads.";
+
+        status.textContent =
+            "Der Export wurde gestartet. Prüfe bitte deine Downloads.";
+
     } catch (error) {
-        status.textContent = "Die Sicherung konnte nicht erstellt werden.";
+
+        status.textContent =
+            "Die Sicherung konnte nicht erstellt werden.";
+
     }
 }
+
+function showNutritionError(error) {
+
+    document.getElementById("nutritionContent").textContent =
+        "Ernährungstagebuch konnte nicht geladen werden: " +
+        error.message;
+}
+
+async function refreshNutritionDashboard() {
+
+    const daily =
+        await GlowNutrition.getDailyTotals();
+
+    const saved =
+        await GlowDB.load("profile", null);
+
+    const targets = saved?.targets || {};
+
+    for (const key of [
+        "calories",
+        "protein",
+        "carbs",
+        "fat",
+        "fiber"
+    ]) {
+
+        const value = daily.totals[key];
+
+        document.getElementById(key + "Consumed").textContent =
+            value.toLocaleString("de-DE", {
+                maximumFractionDigits: 1
+            }) + (daily.incomplete[key] ? "*" : "");
+
+        const bar =
+            document.getElementById(key + "Bar");
+
+        if (bar) {
+
+            bar.style.width = (
+                targets[key] > 0
+                    ? Math.min(100, value / targets[key] * 100)
+                    : 0
+            ) + "%";
+
+        }
+
+    }
+
+    document.getElementById("nutritionWarning").hidden =
+        !Object.values(daily.incomplete).some(Boolean);
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => refreshNutritionDashboard().catch(console.error)
+);
+
+window.addEventListener(
+    "pageshow",
+    () => refreshNutritionDashboard().catch(console.error)
+);
 
 </script>
 
