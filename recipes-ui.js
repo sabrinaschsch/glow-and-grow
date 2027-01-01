@@ -1262,7 +1262,7 @@ const GlowRecipesUI = (() => {
 
                     <option>Abendessen</option>
 
-                    <option>Snack</option>
+                    <option>Snacks</option>
 
                 </select>
 
@@ -1315,7 +1315,7 @@ const GlowRecipesUI = (() => {
                 activeRecipe
             );
 
-            const amount = food.servingQuantity * servings;
+            const amount = servings;
 
             await GlowNutrition.addEntry({
     date,
