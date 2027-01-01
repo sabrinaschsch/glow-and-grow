@@ -1,0 +1,230 @@
+#training {
+    padding-bottom: 30px;
+}
+
+.training-title {
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: #493D39;
+}
+
+.training-card {
+    background: #FFFDFC;
+    border-radius: 22px;
+    padding: 18px;
+    margin: 14px 0;
+    box-shadow: 0 4px 18px #493D3908;
+}
+
+.training-card h2,
+.training-card h3 {
+    margin: 8px 0 12px;
+}
+
+.training-card small {
+    color: #806F68;
+    font-size: 11px;
+}
+
+.training-sage {
+    background: #E1E6D8;
+}
+
+.training-sage small,
+.training-sage p {
+    color: #647252;
+}
+
+.training-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.training-grid .training-card {
+    margin: 0;
+    min-width: 0;
+}
+
+.training-number {
+    font-family: Georgia, serif;
+    font-size: 27px;
+    color: #B78386;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.training-sage .training-number {
+    color: #647252;
+    font-size: 36px;
+}
+
+.training-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    text-align: center;
+    margin-top: 18px;
+}
+
+.training-week > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.training-day {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #F1DFDA;
+    color: #B78386;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.training-day.completed {
+    background: #929D80;
+    color: white;
+}
+
+.training-heading {
+    margin-top: 28px;
+    margin-bottom: 10px;
+}
+
+.training-exercise-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    gap: 12px;
+    border: none;
+    width: 100%;
+    color: #493D39;
+    cursor: pointer;
+}
+
+.training-exercise-card strong,
+.training-exercise-card small {
+    display: block;
+}
+
+.training-exercise-card small {
+    margin-top: 6px;
+}
+
+.training-best {
+    text-align: right;
+    color: #647252;
+    flex-shrink: 0;
+}
+
+.training-session-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.training-session-row > div,
+.training-session-row > strong {
+    flex: 1;
+    min-width: 0;
+}
+
+.training-session-row small {
+    display: block;
+    margin-top: 6px;
+}
+
+.training-session-row button,
+.training-set-row button {
+    background: transparent;
+    border: none;
+    color: #B78386;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 5px;
+}
+
+.training-notes {
+    font-size: 13px;
+    color: #806F68;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.training-outline {
+    width: 100%;
+    background: transparent;
+    border: 1px solid #E5DAD4;
+    border-radius: 13px;
+    color: #806F68;
+    font-size: 13px;
+    padding: 12px;
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+.training-back {
+    background: transparent;
+    border: none;
+    color: #B78386;
+    padding: 12px 0;
+    cursor: pointer;
+}
+
+.training-set-row {
+    display: grid;
+    grid-template-columns: 30px 1fr 1.3fr 25px;
+    gap: 7px;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.training-set-row input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    box-sizing: border-box;
+    padding: 10px 6px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.training-set-labels {
+    margin-top: 18px;
+}
+
+.training-set-labels small {
+    text-align: center;
+    font-size: 10px;
+}
+
+.training-history-set {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #F1DFDA;
+    font-size: 13px;
+}
+
+.training-chart {
+    display: block;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.training-chart-labels {
+    display: flex;
+    justify-content: space-between;
+}
+
+#training input,
+#training select,
+#training textarea {
+    font-size: 16px;
+}
