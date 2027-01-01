@@ -547,7 +547,7 @@ const GlowDashboardUI = (() => {
 
                 if (!item) return;
 
-                showPage("recipesPage");
+                await showPage("recipesPage");
 
                 await GlowRecipesUI.openDetails(
                     item.recipe.id
