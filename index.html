@@ -261,6 +261,93 @@ textarea {
     margin-top: 12px;
 }
 
+/* DATENSICHERUNG */
+
+.backup-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.backup-heading h3 {
+    margin: 0;
+}
+
+.backup-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: var(--pink);
+    font-size: 23px;
+}
+
+.backup-icon.green {
+    background: #E1E6D8;
+}
+
+.backup-info {
+    background: #F7F1EC;
+    padding: 14px;
+    border-radius: 13px;
+    margin-top: 16px;
+}
+
+.backup-info small {
+    display: block;
+    color: #806F68;
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.backup-info strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.backup-notice {
+    background: #F5E8E2;
+    border-radius: 13px;
+    padding: 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 16px;
+}
+
+.privacy-note {
+    background: #E8EBE1;
+    border-radius: 18px;
+    padding: 17px;
+    margin-top: 16px;
+}
+
+.privacy-note h3 {
+    margin-bottom: 8px;
+}
+
+.privacy-note p {
+    margin-bottom: 0;
+}
+
+.back-button {
+    background: transparent;
+    border: none;
+    color: var(--rose);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 10px 0;
+    cursor: pointer;
+}
+
+.version-info {
+    text-align: center;
+    margin-top: 24px;
+}
+
 </style>
 
 <link rel="stylesheet" href="nutrition.css?v=04">
@@ -426,7 +513,9 @@ textarea {
         ⚙ Einstellungen & Datensicherung
     </button>
 
-    <p class="muted">Glow & Grow · Version 0.3</p>
+    <p class="muted version-info">
+        Glow & Grow · Version 0.4
+    </p>
 
 </section>
 
@@ -590,28 +679,155 @@ Die Berechnung liefert geschätzte Richtwerte und ersetzt keine individuelle med
 
 <section id="settings" class="page">
 
+<button class="back-button" onclick="showPage('more')">
+    ‹ Zurück
+</button>
+
 <h2>Einstellungen</h2>
+
+<p class="muted">
+    Deine Daten. Deine Privatsphäre. Deine Entscheidung.
+</p>
+
+<!-- DATENSICHERUNG -->
 
 <div class="card">
 
-<h3>Meine Daten</h3>
+    <div class="backup-heading">
 
-<p class="muted">
-Deine persönlichen Angaben werden lokal auf deinem Gerät gespeichert.
-Erstelle regelmäßig eine Sicherung, damit deine Daten nicht verloren gehen.
-</p>
+        <div class="backup-icon">↓</div>
 
-<button class="primary" onclick="backupWithStatus()">
-    Datensicherung herunterladen
-</button>
+        <h3>Datensicherung</h3>
 
-<p id="backupStatus" class="status" role="status"></p>
+    </div>
 
-<p class="muted">
-Das Wiederherstellen einer Sicherung wird in einer späteren Version ergänzt.
-</p>
+    <p class="muted">
+        Sichere deine persönlichen Daten, dein Profil,
+        deine Ernährungsziele, dein Ernährungstagebuch,
+        deine Favoriten und deine eigenen Lebensmittel
+        in einer gemeinsamen Datei.
+    </p>
+
+    <div class="backup-info">
+
+        <small>Letzte erstellte Datensicherung</small>
+
+        <strong id="lastBackupDate">
+            Noch keine
+        </strong>
+
+    </div>
+
+    <button
+        type="button"
+        class="primary"
+        onclick="downloadBackup()">
+
+        Datensicherung erstellen
+
+    </button>
+
+    <p class="muted">
+        Speichere die Datei beispielsweise in deiner
+        Dateien-App oder deinem privaten iCloud Drive.
+        So kannst du deine Daten bei Bedarf wiederherstellen.
+    </p>
 
 </div>
+
+<!-- WIEDERHERSTELLUNG -->
+
+<div class="card">
+
+    <div class="backup-heading">
+
+        <div class="backup-icon green">↻</div>
+
+        <h3>Daten wiederherstellen</h3>
+
+    </div>
+
+    <p class="muted">
+        Du hast bereits eine Datensicherung erstellt?
+        Wähle deine gespeicherte Glow & Grow Sicherungsdatei
+        aus, um deine Daten wiederherzustellen.
+    </p>
+
+    <div class="backup-info">
+
+        <small>Letzte Wiederherstellung</small>
+
+        <strong id="lastRestoreDate">
+            Noch keine
+        </strong>
+
+    </div>
+
+    <input
+        type="file"
+        id="backupFileInput"
+        accept=".json,application/json"
+        hidden
+        style="display:none;">
+
+    <button
+        type="button"
+        class="primary secondary"
+        onclick="selectBackupFile()">
+
+        Sicherungsdatei auswählen
+
+    </button>
+
+    <div class="backup-notice">
+
+        <strong>Bitte beachten</strong>
+
+        <br><br>
+
+        Beim Wiederherstellen werden deine aktuell
+        gespeicherten Daten vollständig durch die Daten
+        aus der Sicherungsdatei ersetzt.
+
+        Vor dem Überschreiben erhältst du eine
+        Vorschau und eine Sicherheitsabfrage.
+
+    </div>
+
+</div>
+
+<!-- DATENSCHUTZ -->
+
+<div class="privacy-note">
+
+    <h3>♡ Deine Privatsphäre</h3>
+
+    <p class="muted">
+        Deine persönlichen App-Daten werden lokal auf
+        deinem Gerät gespeichert und nicht automatisch
+        in eine Cloud übertragen.
+    </p>
+
+    <p class="muted">
+        Deine Sicherungsdatei ist nicht verschlüsselt.
+        Bewahre sie deshalb an einem privaten und
+        sicheren Ort auf.
+    </p>
+
+    <p class="muted">
+        Wenn du deine Browser- oder App-Daten löschst,
+        können deine gespeicherten Informationen
+        verloren gehen.
+        Erstelle deshalb regelmäßig eine Datensicherung.
+    </p>
+
+</div>
+
+<p class="muted version-info">
+    Glow & Grow · Version 0.4
+    <br>
+    Made for your personal wellness journey ♡
+</p>
 
 </section>
 
@@ -648,8 +864,8 @@ onclick="showPage('more')">
 
 </nav>
 
-<script src="database.js?v=03"></script>
-<script src="app.js?v=03"></script>
+<script src="database.js?v=05"></script>
+<script src="app.js?v=05"></script>
 <script src="nutrition.js?v=04"></script>
 <script src="nutrition-ui.js?v=04"></script>
 
@@ -714,6 +930,23 @@ function showPage(id) {
 
     if (id === "home") {
         refreshNutritionDashboard().catch(console.error);
+    }
+
+    if (id === "settings") {
+        updateBackupInfo().catch(error => {
+
+            console.error(
+                "Datensicherungsinformationen konnten nicht geladen werden:",
+                error
+            );
+
+            document.getElementById("lastBackupDate").textContent =
+                "Nicht verfügbar";
+
+            document.getElementById("lastRestoreDate").textContent =
+                "Nicht verfügbar";
+
+        });
     }
 }
 
@@ -895,26 +1128,6 @@ document.getElementById("profileForm")
 
     }
 });
-
-async function backupWithStatus() {
-
-    const status =
-        document.getElementById("backupStatus");
-
-    try {
-
-        await downloadBackup();
-
-        status.textContent =
-            "Der Export wurde gestartet. Prüfe bitte deine Downloads.";
-
-    } catch (error) {
-
-        status.textContent =
-            "Die Sicherung konnte nicht erstellt werden.";
-
-    }
-}
 
 function showNutritionError(error) {
 
