@@ -1317,12 +1317,12 @@ const GlowRecipesUI = (() => {
 
             const amount = food.servingQuantity * servings;
 
-            await GlowNutrition.addEntry(
-                date,
-                meal,
-                food,
-                amount
-            );
+            await GlowNutrition.addEntry({
+    date,
+    meal,
+    food,
+    amount
+});
 
             if (
                 typeof refreshNutritionDashboard === "function"
