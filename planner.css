@@ -1,0 +1,258 @@
+#mealPlanPage,
+#shoppingPage {
+    padding-bottom: 30px;
+}
+
+.planner-card {
+    background: #FFFDFC;
+    border-radius: 22px;
+    padding: 18px;
+    margin: 14px 0;
+    box-shadow: 0 4px 18px #493D3908;
+}
+
+.planner-card h3 {
+    margin: 0 0 8px;
+}
+
+.planner-sage {
+    background: #E1E6D8;
+}
+
+.planner-back {
+    border: none;
+    background: transparent;
+    color: #B78386;
+    font-size: 13px;
+    padding: 12px 0;
+    cursor: pointer;
+}
+
+.planner-week-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.planner-week-navigation strong {
+    font-size: 14px;
+    text-align: center;
+}
+
+.planner-week-navigation button {
+    background: #FFFDFC;
+    border: none;
+    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+    color: #B78386;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.planner-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.planner-days button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 2px 6px;
+    background: #FFFDFC;
+    color: #493D39;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+.planner-days button.selected {
+    background: #B78386;
+    color: white;
+}
+
+.planner-days small {
+    font-size: 10px;
+}
+
+.planner-days strong {
+    font-size: 15px;
+}
+
+.planner-days span {
+    height: 8px;
+    font-size: 12px;
+}
+
+.planner-big {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    margin: 10px 0 18px;
+}
+
+.planner-big small {
+    font-family: inherit;
+    font-size: 13px;
+    color: #806F68;
+}
+
+.planner-nutrients {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    text-align: center;
+}
+
+.planner-nutrients strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.planner-nutrients small {
+    display: block;
+    font-size: 9px;
+    color: #806F68;
+    overflow-wrap: anywhere;
+}
+
+.planner-date-heading {
+    margin-top: 25px;
+    font-size: 15px;
+}
+
+.planner-meal-label {
+    color: #B78386;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.planner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 12px;
+    border-top: 1px solid #F1DFDA;
+}
+
+.planner-actions button {
+    background: #F7F1EC;
+    border: none;
+    color: #806F68;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.planner-actions button[data-action="track"] {
+    background: #E1E6D8;
+    color: #596649;
+}
+
+.planner-outline {
+    width: 100%;
+    border: 1px solid #E5DAD4;
+    border-radius: 15px;
+    background: transparent;
+    color: #493D39;
+    font-size: 14px;
+    padding: 14px;
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+.planner-success {
+    color: #647252;
+    font-size: 13px;
+}
+
+.planner-tag {
+    display: inline-block;
+    background: #E1E6D8;
+    color: #647252;
+    padding: 6px 9px;
+    border-radius: 20px;
+    margin: 3px 4px 3px 0;
+    font-size: 10px;
+}
+
+.planner-progress {
+    height: 8px;
+    border-radius: 20px;
+    background: #FFFDFC;
+    overflow: hidden;
+}
+
+.planner-progress span {
+    display: block;
+    height: 100%;
+    background: #929D80;
+    border-radius: 20px;
+}
+
+.shopping-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 0;
+    border-bottom: 1px solid #F1DFDA;
+}
+
+.shopping-row:last-child {
+    border-bottom: none;
+}
+
+.shopping-row input[type="checkbox"] {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    accent-color: #929D80;
+    margin: 0;
+}
+
+.shopping-product {
+    flex: 1;
+    min-width: 0;
+}
+
+.shopping-product strong {
+    display: block;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.shopping-product small {
+    display: block;
+    font-size: 11px;
+    color: #806F68;
+    margin-top: 5px;
+}
+
+.shopping-checked .shopping-product {
+    opacity: 0.45;
+    text-decoration: line-through;
+}
+
+.shopping-row button {
+    border: none;
+    background: transparent;
+    color: #B78386;
+    font-size: 19px;
+    padding: 5px;
+    cursor: pointer;
+}
+
+.shopping-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
