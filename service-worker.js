@@ -1,4 +1,4 @@
-const CACHE_NAME = "glow-and-grow-v05";
+const CACHE_NAME = "glow-and-grow-v06";
 const CACHE_PREFIX = "glow-and-grow-";
 
 const APP_FILES = [
@@ -9,10 +9,12 @@ const APP_FILES = [
     "./nutrition.js?v=04",
     "./nutrition-ui.js?v=04",
     "./nutrition.css?v=04",
-    "./update.js?v=05"
+    "./recipes.js?v=06",
+    "./recipes-ui.js?v=06",
+    "./recipes.css?v=06",
+    "./update.js?v=06"
 ];
 
-// Service Worker installieren
 self.addEventListener("install", event => {
 
     event.waitUntil(
@@ -31,7 +33,6 @@ self.addEventListener("install", event => {
 
 });
 
-// Alte App-Caches entfernen
 self.addEventListener("activate", event => {
 
     event.waitUntil(
@@ -63,28 +64,23 @@ self.addEventListener("activate", event => {
 
 });
 
-// App-Dateien laden
 self.addEventListener("fetch", event => {
 
     const request = event.request;
     const url = new URL(request.url);
 
-    // Nur GET-Anfragen bearbeiten
     if (request.method !== "GET") {
         return;
     }
 
-    // Externe Dienste nicht zwischenspeichern
     if (url.origin !== self.location.origin) {
         return;
     }
 
-    // Nur Dateien dieser App bearbeiten
     if (!url.href.startsWith(self.registration.scope)) {
         return;
     }
 
-    // Versionsprüfung immer direkt aus dem Internet
     if (url.pathname.endsWith("/version.json")) {
 
         event.respondWith(
@@ -99,7 +95,6 @@ self.addEventListener("fetch", event => {
 
     }
 
-    // Aktuelle App-Dateien bevorzugen
     event.respondWith(
 
         networkFirst(request)
@@ -108,7 +103,6 @@ self.addEventListener("fetch", event => {
 
 });
 
-// Internet bevorzugen, Cache als Ersatz verwenden
 async function networkFirst(request) {
 
     const cache = await caches.open(CACHE_NAME);
@@ -161,7 +155,6 @@ async function networkFirst(request) {
             return cached;
         }
 
-        // Startseite auch offline öffnen
         if (request.mode === "navigate") {
 
             const fallback = await cache.match(
