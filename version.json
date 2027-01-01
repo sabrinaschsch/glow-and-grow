@@ -1,13 +1,12 @@
 {
-    "version": "0.6",
-    "releaseDate": "2027-01-01",
-    "changes": [
-        "Dein persönliches Kochbuch",
-        "Eigene Rezepte erstellen und bearbeiten",
-        "Automatische Nährwertberechnung",
-        "Flexible Portionsumrechnung",
-        "Rezeptfavoriten und Kategorien",
-        "Rezeptlinks und Originaltexte speichern",
-        "Rezepte ins Ernährungstagebuch übernehmen"
-    ]
+  "version": "1.0",
+  "releaseDate": "2027-01-01",
+  "changes": [
+    "Persönliches Dashboard",
+    "Wochenplanung und Einkaufsliste",
+    "Rezepttracking nach Portionen",
+    "Training und Fortschritt",
+    "Supplemente und Gewohnheiten",
+    "Erweiterte Datensicherung"
+  ]
 }
