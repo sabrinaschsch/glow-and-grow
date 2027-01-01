@@ -1,0 +1,271 @@
+#progress {
+    padding-bottom: 30px;
+}
+
+.progress-title {
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: #493D39;
+}
+
+.progress-card {
+    background: #FFFDFC;
+    border-radius: 22px;
+    padding: 18px;
+    margin: 14px 0;
+    box-shadow: 0 4px 18px #493D3908;
+}
+
+.progress-card h3 {
+    margin: 0 0 14px;
+}
+
+.progress-card small {
+    color: #806F68;
+    font-size: 11px;
+}
+
+.progress-sage {
+    background: #E1E6D8;
+}
+
+.progress-sage p,
+.progress-sage small {
+    color: #647252;
+    font-size: 12px;
+}
+
+.progress-big {
+    font-family: Georgia, serif;
+    font-size: 38px;
+    color: #493D39;
+    margin: 14px 0;
+}
+
+.progress-number {
+    font-family: Georgia, serif;
+    font-size: 25px;
+    color: #B78386;
+    margin: 12px 0;
+}
+
+.progress-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.progress-grid .progress-card {
+    margin: 0;
+    min-width: 0;
+}
+
+.progress-track {
+    background: #FFFDFC;
+    border-radius: 20px;
+    height: 9px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.progress-track span {
+    display: block;
+    height: 100%;
+    background: #929D80;
+    border-radius: 20px;
+}
+
+.progress-goal-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11px;
+    color: #647252;
+    margin-top: 8px;
+}
+
+.progress-periods {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin: 15px 0;
+}
+
+.progress-periods button {
+    background: #F7F1EC;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 3px;
+    font-size: 11px;
+    color: #806F68;
+    cursor: pointer;
+}
+
+.progress-periods button.selected {
+    background: #B78386;
+    color: white;
+}
+
+.progress-chart {
+    display: block;
+    width: 100%;
+    margin: 15px 0;
+}
+
+.progress-chart-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    font-size: 10px;
+    color: #806F68;
+}
+
+.progress-chart-legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.progress-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.progress-dot.rose {
+    background: #B78386;
+}
+
+.progress-dot.sage {
+    background: #929D80;
+}
+
+.progress-heading {
+    margin-top: 28px;
+}
+
+.progress-measurement-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #F1DFDA;
+    padding: 14px 0;
+    text-align: left;
+    color: #493D39;
+    cursor: pointer;
+}
+
+.progress-measurement-row:last-child {
+    border-bottom: none;
+}
+
+.progress-measurement-row strong,
+.progress-measurement-row small {
+    display: block;
+}
+
+.progress-measurement-row small {
+    margin-top: 5px;
+}
+
+.progress-measurement-value {
+    text-align: right;
+}
+
+.progress-measurement-value small {
+    color: #647252;
+}
+
+.progress-entry-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.progress-entry-header strong {
+    flex: 1;
+}
+
+.progress-entry-header button {
+    background: transparent;
+    border: none;
+    color: #B78386;
+    font-size: 20px;
+    padding: 5px;
+    cursor: pointer;
+}
+
+.progress-entry-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.progress-entry-values small,
+.progress-entry-values strong {
+    display: block;
+}
+
+.progress-entry-values strong {
+    margin-top: 5px;
+    font-size: 14px;
+}
+
+.progress-notes {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #806F68;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.progress-outline {
+    width: 100%;
+    background: transparent;
+    border: 1px solid #E5DAD4;
+    border-radius: 13px;
+    color: #806F68;
+    padding: 12px;
+    cursor: pointer;
+}
+
+.progress-back {
+    background: transparent;
+    border: none;
+    color: #B78386;
+    padding: 12px 0;
+    cursor: pointer;
+}
+
+.progress-input-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.progress-input-grid > div {
+    min-width: 0;
+}
+
+.progress-input-grid input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.progress-empty {
+    padding: 25px 0;
+    text-align: center;
+}
+
+#progress input,
+#progress select,
+#progress textarea {
+    font-size: 16px;
+}
