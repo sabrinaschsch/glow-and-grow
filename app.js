@@ -501,7 +501,7 @@ async function restoreBackup(event) {
             "Trainingspläne: " + info.trainingPlans + "\n" +
             "Läufe: " + info.runs + "\n" +
             "Rezepte: " + info.recipes + "\n" +
-            "Verschlüsselte Finanzen: " + (info.hasFinance ? "Ja" : "Nein – vorhandene Finanzen bleiben erhalten") + "\n" +
+            "Finanzdaten: " + (info.hasFinance ? "Ja" : "Nein – vorhandene Finanzen bleiben erhalten") + "\n" +
             "Gespeicherte Datenbereiche: " +
 
             info.dataFields +
