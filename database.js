@@ -465,6 +465,9 @@ const GlowDB = (() => {
 
             }
 
+            if (key === "financeVault") {
+                if (!value || value.v !== 1 || typeof value.salt !== "string" || typeof value.iv !== "string" || typeof value.data !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(value.data) || atob(value.salt).length !== 16 || atob(value.iv).length !== 12 || atob(value.data).length < 16) throw new Error("Ungültiger verschlüsselter Finanztresor.");
+            }
             if (key === "trainingPlans") {
                 const ids = new Set();
                 for (const plan of value) {
@@ -553,6 +556,7 @@ const GlowDB = (() => {
             trainingPlans: data.trainingPlans?.length || 0,
             runs: (data.trainingSessions || []).filter(session => session?.type === "Laufen" && session.run).length,
             recipes: data.recipes?.length || 0,
+            hasFinance: Boolean(data.financeVault),
             dataFields: Object.keys(data).length
 
         };
@@ -607,8 +611,10 @@ const GlowDB = (() => {
 
             try {
 
+                const oldVault = store.get("financeVault");
+                oldVault.onsuccess = () => {
                 store.clear();
-
+                if (!Object.hasOwn(backup.data,"financeVault") && oldVault.result) store.put(oldVault.result,"financeVault");
                 Object.entries(backup.data).forEach(
                     ([key, value]) => {
 
@@ -624,6 +630,7 @@ const GlowDB = (() => {
                     "lastRestore"
 
                 );
+                };
 
             } catch (error) {
 

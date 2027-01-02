@@ -1,8 +1,8 @@
 {
-  "version": "1.1.1",
-  "releaseDate": "2027-01-01",
+  "version": "1.2",
+  "releaseDate": "2027-01-02",
   "changes": [
-    "Protein-Schokocreme und Protein-Haselnuss-Riegel im Kochbuch",
-    "Mit geschätzten Nährwerten und anpassbaren Portionen; bisherige Rezepte bleiben erhalten"
+    "Separater Finanzbereich mit lokal verschlüsselter Speicherung",
+    "Haushaltsbuch, Umschläge, Vermögen, Kredite und Sparregeln"
   ]
 }

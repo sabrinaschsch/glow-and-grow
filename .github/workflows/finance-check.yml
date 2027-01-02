@@ -1,0 +1,23 @@
+name: Finance checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [development-v1.2]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: for f in *.js; do node --check "$f" || exit 1; done
+      - run: node --test tests/*.test.cjs
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 > /tmp/glow-http.log 2>&1 &
+          node tests/finance-browser.cjs
