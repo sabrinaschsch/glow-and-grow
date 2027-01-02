@@ -466,7 +466,9 @@ const GlowDB = (() => {
             }
 
             if (key === "financeVault") {
-                if (!value || value.v !== 1 || typeof value.salt !== "string" || typeof value.iv !== "string" || typeof value.data !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(value.data) || atob(value.salt).length !== 16 || atob(value.iv).length !== 12 || atob(value.data).length < 16) throw new Error("Ungültiger verschlüsselter Finanztresor.");
+                if (value?.v === 2) {
+                    if (!value.data || !["entries","fixed","budgets","assets","debts","rules"].every(k=>Array.isArray(value.data[k]))) throw new Error("Ungültige Finanzdaten.");
+                } else if (!value || value.v !== 1 || typeof value.salt !== "string" || typeof value.iv !== "string" || typeof value.data !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(value.data) || atob(value.salt).length !== 16 || atob(value.iv).length !== 12 || atob(value.data).length < 16) throw new Error("Ungültiger verschlüsselter Finanztresor.");
             }
             if (key === "trainingPlans") {
                 const ids = new Set();
