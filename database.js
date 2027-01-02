@@ -556,6 +556,7 @@ const GlowDB = (() => {
             trainingPlans: data.trainingPlans?.length || 0,
             runs: (data.trainingSessions || []).filter(session => session?.type === "Laufen" && session.run).length,
             recipes: data.recipes?.length || 0,
+            hasFinance: Boolean(data.financeVault),
             dataFields: Object.keys(data).length
 
         };
@@ -610,8 +611,10 @@ const GlowDB = (() => {
 
             try {
 
+                const oldVault = store.get("financeVault");
+                oldVault.onsuccess = () => {
                 store.clear();
-
+                if (!Object.hasOwn(backup.data,"financeVault") && oldVault.result) store.put(oldVault.result,"financeVault");
                 Object.entries(backup.data).forEach(
                     ([key, value]) => {
 
@@ -627,6 +630,7 @@ const GlowDB = (() => {
                     "lastRestore"
 
                 );
+                };
 
             } catch (error) {
 
