@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [development-v1.2]
+    branches: [development-v1.2, passwordless-v1.2.1]
 permissions:
   contents: read
 jobs:
