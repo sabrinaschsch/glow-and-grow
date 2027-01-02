@@ -134,13 +134,13 @@ test('Backup compatibility and new data schema; service worker includes all scri
     assert(!html.includes('Your personal wellness companion'));
     assert(!html.includes('>Wochenplanung</button>'));
     assert(!html.includes('>Einkaufsliste</button>'));
-    for(const match of html.matchAll(/(?:src|href)="([^"]+\?v=13)"/g)){
+    for(const match of html.matchAll(/(?:src|href)="([^"]+\?v=14)"/g)){
         assert(sw.includes('./'+match[1]),match[1]);
         assert(fs.existsSync(path.join(root,match[1].split('?')[0])));
     }
     assert(sw.includes('./training-hero.jpg'));
     assert(fs.existsSync(path.join(root,'training-hero.jpg')));
-    assert.equal(JSON.parse(read('version.json')).version,'1.2');
+    assert.equal(JSON.parse(read('version.json')).version,'1.2.1');
 });
 
 test('New recipes initialize once, preserve existing recipes and can be deleted or scaled', async()=>{
