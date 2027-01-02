@@ -1,6 +1,6 @@
 const GlowUpdate = (() => {
 
-    const CURRENT_VERSION = "1.2";
+    const CURRENT_VERSION = "1.2.1";
 
     let availableVersion = null;
     let checking = false;
