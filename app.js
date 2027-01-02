@@ -501,6 +501,7 @@ async function restoreBackup(event) {
             "Trainingspläne: " + info.trainingPlans + "\n" +
             "Läufe: " + info.runs + "\n" +
             "Rezepte: " + info.recipes + "\n" +
+            "Verschlüsselte Finanzen: " + (info.hasFinance ? "Ja" : "Nein – vorhandene Finanzen bleiben erhalten") + "\n" +
             "Gespeicherte Datenbereiche: " +
 
             info.dataFields +
@@ -520,7 +521,7 @@ async function restoreBackup(event) {
 
             "ACHTUNG!\n\n" +
 
-            "Alle aktuell gespeicherten Daten werden durch die ausgewählte Datensicherung ersetzt.\n\n" +
+            "Die aktuellen Daten werden durch die ausgewählte Datensicherung ersetzt. Falls die Sicherung keinen Finanztresor enthält, bleibt der vorhandene Finanztresor erhalten.\n\n" +
 
             "Wenn du deine aktuellen Daten behalten möchtest, brich jetzt ab und erstelle zuerst eine neue Datensicherung.\n\n" +
 
