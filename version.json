@@ -1,8 +1,7 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "releaseDate": "2027-01-02",
   "changes": [
-    "Finanzbereich ohne Passwortabfrage",
-    "Einmalige Übernahme bisher verschlüsselter Finanzdaten"
+    "Neues salbeigrünes App-Icon"
   ]
 }
